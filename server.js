@@ -105,8 +105,9 @@ Return ONLY valid JSON in this exact format without markdown backticks:
 }`;
 
     const response = await aiClient.models.generateContent({
-      model:"gemini-3.5-flash-lite"
-      contents: prompt,
+  model: "gemini-3.5-flash-lite",
+  contents: prompt,
+});
     });
 
     const rawText = response.text.replace(/```json|```/g, "").trim();

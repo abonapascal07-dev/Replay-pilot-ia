@@ -1,501 +1,380 @@
+
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ReplyPilot AI</title>
+<meta name="description" content="ABONAVA AI helps businesses manage customer conversations with intelligent AI assistance.">
+<title>ABONAVA AI — Your Business. Powered by Intelligence.</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6fb;margin:0;color:#1d2433}
-header{background:#fff;padding:16px;border-bottom:1px solid #e3e7ef}
-main{max-width:720px;margin:0 auto;padding:16px}
-.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-label{display:block;margin-top:10px;font-weight:bold;font-size:14px}
-input,select,textarea{width:100%;box-sizing:border-box;padding:10px;margin-top:4px;border:1px solid #cfd6e4;border-radius:8px;font-size:15px}
-textarea{min-height:90px}
-button{padding:12px 16px;border:none;border-radius:8px;font-size:15px;cursor:pointer;margin-top:10px}
-button:disabled{opacity:.5;cursor:default}
-.primary{background:#1f6feb;color:#fff}
-.dark{background:#1d2433;color:#fff}
-.secondary{background:#e7edf9;color:#1f3a7a}
-.light{background:#f0f2f6;color:#1d2433}
-.full{width:100%}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.status{font-size:14px;margin-top:8px;color:#444}
-.hint,.desc{color:#666;font-size:14px}
-.chat{max-height:360px;overflow-y:auto;background:#f7f9fc;border-radius:8px;padding:10px;margin-top:10px}
-.bubble{padding:10px;border-radius:10px;margin:8px 0;white-space:pre-wrap}
-.bubble.customer{background:#fff;border:1px solid #e0e5ee}
-.bubble.assistant{background:#e6f0ff}
-.who{font-size:12px;font-weight:bold;color:#667;margin-bottom:4px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.actions button{flex:1}
-footer{text-align:center;font-size:13px;color:#667;padding:20px}
-footer a{color:#1f6feb;margin:0 6px}
-.hidden{display:none}
+:root {
+  --bg:#080b18;
+  --panel:#11172b;
+  --panel2:#171f38;
+  --text:#f5f7ff;
+  --muted:#a5aec7;
+  --purple:#8b5cf6;
+  --blue:#4f8cff;
+  --line:rgba(255,255,255,.09);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:Inter,Arial,sans-serif;
+  color:var(--text);
+  background:var(--bg);
+  line-height:1.6;
+}
+a{text-decoration:none;color:inherit}
+button{font:inherit}
+.container{width:min(1160px,90%);margin:auto}
+header{
+  position:sticky;top:0;z-index:10;
+  background:rgba(8,11,24,.88);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+}
+.nav{
+  min-height:76px;
+  display:flex;align-items:center;
+  justify-content:space-between;gap:20px;
+}
+.logo{font-size:23px;font-weight:900;letter-spacing:-1px}
+.logo b{color:#9b7bff}
+.navlinks{display:flex;align-items:center;gap:28px;color:var(--muted);font-size:14px}
+.navlinks a:hover{color:white}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:13px 22px;border-radius:10px;
+  color:white;font-weight:750;
+  background:linear-gradient(110deg,var(--purple),var(--blue));
+  box-shadow:0 8px 30px rgba(111,80,255,.22);
+  transition:.2s;
+}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.btn.secondary{
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--line);
+  box-shadow:none;
+}
+.hero{padding:90px 0 75px;overflow:hidden}
+.hero-grid{
+  display:grid;grid-template-columns:1.05fr .95fr;
+  align-items:center;gap:55px;
+}
+.eyebrow{
+  display:inline-flex;gap:9px;align-items:center;
+  border:1px solid rgba(139,92,246,.35);
+  background:rgba(139,92,246,.10);
+  color:#c7b7ff;padding:7px 13px;
+  border-radius:30px;font-size:12px;font-weight:750;
+  letter-spacing:.7px;
+}
+.dot{width:7px;height:7px;background:#9b7bff;border-radius:50%}
+h1{
+  font-size:clamp(43px,6vw,72px);
+  line-height:1.04;letter-spacing:-3px;
+  margin:23px 0;
+}
+.gradient{
+  background:linear-gradient(100deg,#a78bfa,#65a7ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{color:var(--muted);font-size:18px;max-width:570px}
+.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}
+.note{font-size:12px!important;color:#77819d!important;margin-top:18px}
+.dashboard{
+  position:relative;
+  background:linear-gradient(145deg,#18213c,#0e1428);
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:20px;padding:20px;
+  box-shadow:0 30px 100px rgba(65,55,180,.20);
+}
+.dashboard:before{
+  content:"";position:absolute;inset:-40px;
+  background:radial-gradient(circle,rgba(109,83,255,.20),transparent 65%);
+  z-index:-1;
+}
+.dash-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.dash-title{font-weight:800}
+.status{font-size:11px;color:#78e5b1;background:#14372f;padding:6px 10px;border-radius:20px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{
+  padding:15px;border:1px solid var(--line);
+  border-radius:12px;background:rgba(255,255,255,.035)
+}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:25px;margin-top:5px}
+.chat-preview{
+  margin-top:14px;padding:15px;
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--line);border-radius:13px
+}
+.chat-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.avatar{
+  width:35px;height:35px;border-radius:11px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b5cf6,#4f8cff);font-weight:900
+}
+.chat-head small{display:block;color:var(--muted)}
+.message{
+  max-width:90%;padding:11px 13px;border-radius:12px;
+  font-size:12px;margin:9px 0;
+}
+.customer{background:#222c46;color:#e8edff}
+.ai{background:#30265a;color:#eee7ff;margin-left:auto}
+.section{padding:85px 0}
+.section-head{text-align:center;max-width:690px;margin:0 auto 45px}
+.section-head h2{font-size:clamp(30px,4vw,44px);line-height:1.15;letter-spacing:-1.5px;margin:12px 0}
+.section-head p{color:var(--muted)}
+.features{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:18px
+}
+.feature{
+  background:linear-gradient(145deg,#131b31,#0e1426);
+  border:1px solid var(--line);border-radius:16px;padding:25px;
+  transition:.2s;
+}
+.feature:hover{transform:translateY(-4px);border-color:rgba(139,92,246,.5)}
+.feature-icon{
+  width:45px;height:45px;border-radius:12px;
+  display:grid;place-items:center;
+  background:rgba(139,92,246,.16);font-size:21px;margin-bottom:17px
+}
+.feature h3{margin:0 0 9px;font-size:18px}
+.feature p{color:var(--muted);font-size:14px;margin:0}
+.workflow{
+  display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center
+}
+.steps{display:grid;gap:22px}
+.step{display:flex;gap:15px}
+.step-number{
+  flex:0 0 37px;height:37px;border-radius:11px;
+  display:grid;place-items:center;
+  background:rgba(139,92,246,.17);color:#c7b7ff;font-weight:900
+}
+.step p{color:var(--muted);font-size:14px;margin:4px 0}
+.workflow-card{
+  padding:25px;border-radius:18px;
+  background:linear-gradient(145deg,#17213c,#10162a);
+  border:1px solid var(--line)
+}
+.workflow-card h3{margin-top:0}
+.integration-list{display:grid;gap:12px;margin-top:20px}
+.integration{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px;border-radius:12px;
+  border:1px solid var(--line);background:rgba(255,255,255,.035)
+}
+.integration-left{display:flex;align-items:center;gap:12px;font-weight:700}
+.integration-icon{
+  width:37px;height:37px;display:grid;place-items:center;
+  border-radius:10px;background:#202944;font-size:18px
+}
+.tag{font-size:10px;color:#d7c8ff;background:#382c62;padding:5px 8px;border-radius:20px}
+.pricing-band{
+  text-align:center;padding:50px 25px;border-radius:20px;
+  border:1px solid rgba(139,92,246,.3);
+  background:radial-gradient(ellipse at top,rgba(110,75,230,.18),transparent 65%),#11172b
+}
+.pricing-band h2{font-size:36px;margin:0 0 12px}
+.pricing-band p{color:var(--muted);max-width:600px;margin:0 auto 24px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:13px}
+.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap}
+.footer-links a:hover{color:white}
+@media(max-width:850px){
+  .hero-grid,.workflow{grid-template-columns:1fr}
+  .hero{padding-top:65px}
+  .features{grid-template-columns:repeat(2,1fr)}
+  .navlinks{gap:13px}
+}
+@media(max-width:560px){
+  .nav{min-height:66px}
+  .navlinks{display:none}
+  .hero{padding:55px 0}
+  h1{letter-spacing:-2px}
+  .features{grid-template-columns:1fr}
+  .section{padding:65px 0}
+  .dashboard{padding:14px}
+  .footer-inner{flex-direction:column}
+}
 </style>
 </head>
-  <style>
-:root{--blue:#2563eb;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f1f5f9}
-body{font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.5;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:14px 16px;border:none}
-header strong{font-size:17px}
-main{max-width:640px;padding:12px}
-.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;border:1px solid var(--line);box-shadow:0 4px 14px rgba(15,23,42,.06)}
-h1{font-size:20px;margin:0 0 6px;color:var(--ink)}
-h2{font-size:17px;margin:0 0 6px;color:var(--ink)}
-.desc,.hint{font-size:13px;color:var(--muted);line-height:1.45;margin:4px 0 10px}
-label{font-size:13px;font-weight:600;color:#334155;margin-top:12px}
-input,select,textarea{font-size:14px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--ink);font-family:inherit;box-sizing:border-box}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
-textarea{min-height:80px;resize:vertical}
-button{font-size:14px;font-weight:600;border-radius:10px;padding:11px 14px;margin-top:10px;font-family:inherit}
-.primary{background:var(--blue);color:#fff}
-.dark{background:#0f172a;color:#fff}
-.secondary{background:#e0e7ff;color:#1e3a8a}
-.light{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
-.status{font-size:13px;color:#334155;margin-top:8px}
-.chat{max-height:340px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px}
-.bubble{font-size:14px;line-height:1.5;padding:10px 12px;border-radius:12px;margin:8px 0;max-width:92%}
-.bubble.customer{background:#fff;border:1px solid var(--line)}
-.bubble.assistant{background:#dbeafe;color:#1e3a8a;margin-left:auto}
-.who{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:4px}
-footer{font-size:12px;color:var(--muted)}
-footer a{color:var(--blue)}
-  </style>
 <body>
 
-<header><strong>ReplyPilot AI</strong></header>
+<header>
+  <div class="container nav">
+    <a class="logo" href="/">ABONAVA <b>AI</b></a>
+    <nav class="navlinks">
+      <a href="#features">Features</a>
+      <a href="#workflow">How it works</a>
+      <a href="/pricing.html">Pricing</a>
+    </nav>
+    <a class="btn" href="/app.html">GET STARTED</a>
+  </div>
+</header>
 
 <main>
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot"></span> INTELLIGENCE FOR MODERN BUSINESS</span>
+      <h1>Your Business.<br><span class="gradient">Powered by Intelligence.</span></h1>
+      <p>
+        Meet your AI business assistant. Organize customer conversations,
+        create smarter responses and deliver better customer experiences
+        from one simple workspace.
+      </p>
+      <div class="actions">
+        <a class="btn" href="/app.html">Start your journey →</a>
+        <a class="btn secondary" href="#features">Explore features</a>
+      </div>
+      <p class="note">Built for online stores, growing brands and modern businesses.</p>
+    </div>
 
-<!-- ===== Connexion / inscription ===== -->
-<section class="card" id="authSection">
-  <h2>Welcome to ReplyPilot AI</h2>
-  <p class="desc">Create your account or sign in to continue.</p>
-  <label for="authEmail">Email address</label>
-  <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
-  <label for="authPassword">Password</label>
-  <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters">
-  <button id="signUpBtn" class="primary full" type="button">Create account</button>
-  <button id="signInBtn" class="dark full" type="button">Sign in</button>
-  <div id="authStatus" class="status" aria-live="polite"></div>
+    <div class="dashboard">
+      <div class="dash-top">
+        <div class="dash-title">ABONAVA AI Workspace</div>
+        <span class="status">● AI Assistant</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><small>Customer conversations</small><strong>128</strong></div>
+        <div class="stat"><small>AI assistance</small><strong>24/7</strong></div>
+      </div>
+      <div class="chat-preview">
+        <div class="chat-head">
+          <div class="avatar">A</div>
+          <div><b>AI Assistant</b><small>Example conversation preview</small></div>
+        </div>
+        <div class="message customer">Hi! Do you deliver to New York?</div>
+        <div class="message ai">Absolutely! We deliver to New York. Would you like help with an order?</div>
+        <div class="message customer">Yes, please. Thank you!</div>
+        <div class="message ai">You're welcome! I'm here to help.</div>
+      </div>
+      <p class="note">Illustrative product preview — not live customer data.</p>
+    </div>
+  </div>
 </section>
 
-<!-- ===== Application (visible après connexion) ===== -->
-<div id="app" class="hidden">
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">THE ABONAVA EXPERIENCE</span>
+      <h2>Everything starts with a <span class="gradient">smarter conversation.</span></h2>
+      <p>Tools designed to help businesses save time, stay organized and serve customers better.</p>
+    </div>
+    <div class="features">
+      <article class="feature">
+        <div class="feature-icon">✦</div>
+        <h3>AI Reply Assistant</h3>
+        <p>Generate helpful, natural-sounding responses to customer questions with AI assistance.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon">💬</div>
+        <h3>Conversation Workspace</h3>
+        <p>Work with customer conversations in one organized place.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon">🧠</div>
+        <h3>Business Context</h3>
+        <p>Give your assistant useful information about your business and products.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon">📨</div>
+        <h3>Email Assistance</h3>
+        <p>Prepare clearer customer email responses with AI-powered assistance.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon">🌍</div>
+        <h3>Global Ambition</h3>
+        <p>A workspace designed for businesses serving customers across markets.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon">🔒</div>
+        <h3>Account Security</h3>
+        <p>Access your workspace through your account and keep your business workflow organized.</p>
+      </article>
+    </div>
+  </div>
+</section>
 
-  <section class="card">
-    <h1>Your AI Support Assistant</h1>
-    <p class="desc">Draft professional customer support replies while keeping the conversation context.</p>
-    <button id="waBtn" class="primary full" type="button">Connecter WhatsApp</button>
-    <div id="waStatus" class="status" aria-live="polite"></div>
-
-    <div class="grid">
-      <div>
-        <label for="businessName">Business name</label>
-        <input id="businessName" placeholder="Example: Pascal Shoes">
+<section class="section" id="workflow">
+  <div class="container workflow">
+    <div>
+      <span class="eyebrow">SIMPLE BY DESIGN</span>
+      <h2 style="font-size:clamp(32px,4vw,45px);line-height:1.15">
+        Less time answering.<br><span class="gradient">More time growing.</span>
+      </h2>
+      <p style="color:var(--muted)">A simple workflow to help you manage customer communication more efficiently.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">01</div>
+          <div><b>Create your workspace</b><p>Set up your account and add your business information.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-number">02</div>
+          <div><b>Give your AI business context</b><p>Provide the information your assistant needs to help you.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-number">03</div>
+          <div><b>Generate smarter responses</b><p>Use AI assistance to prepare customer replies.</p></div>
+        </div>
       </div>
-      <div>
-        <label for="businessType">Business type</label>
-        <input id="businessType" placeholder="Example: Online shoe store">
+    </div>
+
+    <div class="workflow-card">
+      <h3>Your connected workspace</h3>
+      <p style="color:var(--muted);font-size:13px">Integration availability depends on setup and release status.</p>
+      <div class="integration-list">
+        <div class="integration">
+          <div class="integration-left"><span class="integration-icon">✉️</span> Email tools</div>
+          <span class="tag">In development</span>
+        </div>
+        <div class="integration">
+          <div class="integration-left"><span class="integration-icon">◉</span> WhatsApp</div>
+          <span class="tag">Coming soon</span>
+        </div>
+        <div class="integration">
+          <div class="integration-left"><span class="integration-icon">✦</span> AI Assistant</div>
+          <span class="tag">Available</span>
+        </div>
       </div>
     </div>
-    <label for="tone">Reply tone</label>
-    <select id="tone">
-      <option>Professional</option>
-      <option>Friendly</option>
-      <option>Formal</option>
-    </select>
-  </section>
+  </div>
+</section>
 
-  <section class="card">
-    <h2>Customer Conversation</h2>
-    <p class="desc">Paste each new customer message below. ReplyPilot remembers this conversation until you reset or leave the page.</p>
-    <div id="chat" class="chat" aria-live="polite">
-      <p class="hint" id="emptyHint">No messages yet. Paste a customer's message to start.</p>
+<section class="section">
+  <div class="container">
+    <div class="pricing-band">
+      <span class="eyebrow">READY TO GET STARTED?</span>
+      <h2>Make every conversation count.</h2>
+      <p>Discover the ABONAVA AI workspace and explore how AI assistance can support your business.</p>
+      <div class="actions" style="justify-content:center">
+        <a class="btn" href="/app.html">Get started with ABONAVA AI →</a>
+        <a class="btn secondary" href="/pricing.html">View pricing</a>
+      </div>
     </div>
-    <label for="message">Customer message</label>
-    <textarea id="message" placeholder="Paste the customer's latest message here..."></textarea>
-    <button id="generateButton" class="primary full" type="button">Generate Reply</button>
-    <div class="actions">
-      <button id="copyButton" class="light" type="button" disabled>Copy Last Reply</button>
-      <button id="newButton" class="secondary" type="button">New Conversation</button>
-    </div>
-    <div id="status" class="status" aria-live="polite"></div>
-    <p class="hint">This is a drafting assistant. Copy the AI reply to send it to your customer. It does not automatically send messages or access order records.</p>
-    <button id="signOutBtn" class="dark full" type="button">Sign out</button>
-  </section>
-
-</div>
-
+  </div>
+</section>
 </main>
 
 <footer>
-  <a href="terms.html">Terms</a>
-  <a href="privacy.html">Privacy</a>
-  <a href="refund.html">Refund Policy</a>
+  <div class="container footer-inner">
+    <div>
+      <a class="logo" href="/">ABONAVA <b>AI</b></a>
+      <div style="margin-top:8px">Your Business. Powered by Intelligence.</div>
+      <div style="margin-top:5px">© 2026 ABONAVA AI. All rights reserved.</div>
+    </div>
+    <div class="footer-links">
+      <a href="/pricing.html">Pricing</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/refund.html">Refund policy</a>
+    </div>
+  </div>
 </footer>
-
-<div id="fb-root"></div>
-
-<!-- Supabase -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL = "https://zsrkyikjyrfxbdkipnhu.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_z17oqYBS5MKJFEaGH8Rf-w_7UHu4dUs"
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-const $ = (id) => document.getElementById(id);
-let activeUserId = null;
-let conversationHistory = [];
-let lastReply = "";
-
-// ----- Affichage -----
-function showApp(show, userId) {
-  $("authSection").classList.toggle("hidden", show);
-  $("app").classList.toggle("hidden", !show);
-  activeUserId = show ? userId : null;
-  if (!show) {
-    $("businessName").value = "";
-    $("businessType").value = "";
-    clearConversation();
-  }
-}
-
-// ----- Inscription / connexion / déconnexion -----
-$("signUpBtn").addEventListener("click", async () => {
-  const email = $("authEmail").value.trim();
-  const password = $("authPassword").value;
-  if (!email || password.length < 6) {
-    $("authStatus").textContent = "Enter a valid email and a password of at least 6 characters.";
-    return;
-  }
-  $("authStatus").textContent = "Creating account...";
-  const { error } = await supabaseClient.auth.signUp({ email, password });
-  $("authStatus").textContent = error
-    ? error.message
-    : "Account created! Check your email, then sign in.";
-});
-
-$("signInBtn").addEventListener("click", async () => {
-  const email = $("authEmail").value.trim();
-  const password = $("authPassword").value;
-  if (!email || !password) {
-    $("authStatus").textContent = "Enter your email and password.";
-    return;
-  }
-  $("authStatus").textContent = "Signing in...";
-  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-  $("authStatus").textContent = error ? error.message : "Signed in successfully.";
-});
-
-$("signOutBtn").addEventListener("click", async () => {
-  const { error } = await supabaseClient.auth.signOut();
-  if (error) $("status").textContent = error.message;
-});
-
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  showApp(!!session, session?.user?.id || null);
-  if (session && event === "SIGNED_IN") setTimeout(loadBusinessProfile, 0);
-});
-
-supabaseClient.auth.getSession().then(({ data, error }) => {
-  if (error) $("authStatus").textContent = error.message;
-  showApp(!!data.session, data.session?.user?.id || null);
-  if (data.session) loadBusinessProfile();
-});
-
-// ----- Profil de la boutique -----
-async function loadBusinessProfile() {
-  const { data: { user } } = await supabaseClient.auth.getUser();
-  if (!user) return;
-  const { data, error } = await supabaseClient
-    .from("business_profiles")
-    .select("business_name,business_type")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (error) {
-    console.error("Load profile:", error.message);
-    return;
-  }
-  $("businessName").value = data?.business_name || "";
-  $("businessType").value = data?.business_type || "";
-}
-
-async function saveBusinessProfile() {
-  const { data: { user } } = await supabaseClient.auth.getUser();
-  if (!user) return;
-  const profile = {
-    user_id: user.id,
-    business_name: $("businessName").value.trim(),
-    business_type: $("businessType").value.trim()
-  };
-  const { data: existing, error: lookupError } = await supabaseClient
-    .from("business_profiles")
-    .select("id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (lookupError) {
-    $("status").textContent = "Profile error: " + lookupError.message;
-    return;
-  }
-  const query = existing
-    ? supabaseClient.from("business_profiles").update(profile).eq("id", existing.id)
-    : supabaseClient.from("business_profiles").insert(profile);
-  const { error } = await query;
-  $("status").textContent = error ? "Profile error: " + error.message : "Profile saved.";
-}
-
-$("businessName").addEventListener("change", saveBusinessProfile);
-$("businessType").addEventListener("change", saveBusinessProfile);
-
-// ----- Conversation -----
-function addBubble(role, text) {
-  const hint = $("emptyHint");
-  if (hint) hint.remove();
-  const div = document.createElement("div");
-  div.className = "bubble " + (role === "assistant" ? "assistant" : "customer");
-  const who = document.createElement("div");
-  who.className = "who";
-  who.textContent = role === "assistant" ? "ReplyPilot AI · Draft reply" : "Customer";
-  const content = document.createElement("div");
-  content.textContent = text;
-  div.append(who, content);
-  $("chat").append(div);
-  $("chat").scrollTop = $("chat").scrollHeight;
-}
-
-function clearConversation() {
-  conversationHistory = [];
-  lastReply = "";
-  $("chat").replaceChildren();
-  const p = document.createElement("p");
-  p.className = "hint";
-  p.id = "emptyHint";
-  p.textContent = "No messages yet. Paste a customer's message to start.";
-  $("chat").append(p);
-  $("copyButton").disabled = true;
-  $("message").value = "";
-  $("status").textContent = "New conversation started.";
-}
-
-$("generateButton").addEventListener("click", async () => {
-  const customerMessage = $("message").value.trim();
-  if (!customerMessage) {
-    $("status").textContent = "Please enter a customer message.";
-    return;
-  }
-
-  const businessName = $("businessName").value.trim() || "Not provided";
-  const businessType = $("businessType").value.trim() || "Not provided";
-  const tone = $("tone").value;
-  const prompt =
-    "Business name: " + businessName + "\n" +
-    "Business type: " + businessType + "\n" +
-    "Reply tone: " + tone + "\n" +
-    "Customer message: " + customerMessage + "\n" +
-    "Write a helpful, professional reply to the customer.";
-
-  $("generateButton").disabled = true;
-  $("generateButton").textContent = "Generating...";
-  $("status").textContent = "Generating reply...";
-
-      try {
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + (session?.access_token || "")
-      },
-      body: JSON.stringify({ history: conversationHistory.concat([{ role: "user", parts: [{ text: prompt }] }]) })
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "The request failed.");
-    if (typeof data.reply !== "string" || !data.reply.trim()) {
-      throw new Error("No reply was returned.");
-    }
-
-    conversationHistory.push(
-      { role: "user", parts: [{ text: prompt }] },
-      { role: "assistant", parts: [{ text: data.reply }] }
-    );
-    if (conversationHistory.length > 20) {
-      conversationHistory = conversationHistory.slice(-20);
-    }
-
-    addBubble("user", customerMessage);
-    addBubble("assistant", data.reply);
-    lastReply = data.reply;
-    $("copyButton").disabled = false;
-    $("message").value = "";
-    $("status").textContent = "Reply generated successfully!";
-  } catch (error) {
-    $("status").textContent = "Error: " + error.message;
-  } finally {
-    $("generateButton").disabled = false;
-    $("generateButton").textContent = "Generate Reply";
-  }
-});
-
-$("copyButton").addEventListener("click", async () => {
-  if (!lastReply) return;
-  try {
-    await navigator.clipboard.writeText(lastReply);
-    $("status").textContent = "Reply copied successfully!";
-  } catch {
-    $("status").textContent = "Copy failed. Select and copy the reply manually.";
-  }
-});
-
-$("newButton").addEventListener("click", () => {
-  if (conversationHistory.length && !confirm("Start a new conversation? The current conversation will be cleared.")) return;
-  clearConversation();
-});
-</script>
-
-<!-- WhatsApp Embedded Signup -->
-<script>
-const META_APP_ID = "1483751340345736";
-const META_CONFIG_ID = "1498676108792714";
-
-let metaSdkReady = false;
-let activeSignup = null;
-
-window.fbAsyncInit = function () {
-  FB.init({
-    appId: META_APP_ID,
-    autoLogAppEvents: true,
-    xfbml: false,
-    version: "v21.0"
-  });
-  metaSdkReady = true;
-};
-
-(function (d, s, id) {
-  if (d.getElementById(id)) return;
-  const js = d.createElement(s);
-  js.id = id;
-  js.src = "https://connect.facebook.net/en_US/sdk.js";
-  js.async = true;
-  js.defer = true;
-  d.getElementsByTagName(s)[0].parentNode.insertBefore(js, d.getElementsByTagName(s)[0]);
-})(document, "script", "facebook-jssdk");
-
-function completeWhatsAppSignup() {
-  if (!activeSignup || activeSignup.done) return;
-  const signup = activeSignup;
-  if (!signup.code || !signup.wabaId || !signup.phoneNumberId) return;
-
-  signup.done = true;
-  clearTimeout(signup.timer);
-
-  const status = document.getElementById("waStatus");
-  status.textContent = "Enregistrement sécurisé de votre compte WhatsApp...";
-
-  (async function () {
-    try {
-      const { data: { session }, error } = await supabaseClient.auth.getSession();
-      if (error || !session) {
-        throw new Error("Veuillez vous reconnecter à votre compte ReplyPilot.");
-      }
-
-      const response = await fetch("/api/whatsapp/connect", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + session.access_token
-        },
-        body: JSON.stringify({
-          code: signup.code,
-          waba_id: signup.wabaId,
-          phone_number_id: signup.phoneNumberId
-        })
-      });
-
-      const result = await response.json();
-      if (!response.ok) {
-        throw new Error(result.error || "La connexion WhatsApp a échoué.");
-      }
-
-      status.textContent = "WhatsApp connecté : " +
-        (result.connection?.phone_number || "Compte connecté");
-    } catch (error) {
-      console.error("WhatsApp connection error:", error);
-      status.textContent = "Erreur : " + error.message;
-    } finally {
-      if (activeSignup === signup) activeSignup = null;
-    }
-  })();
-}
-
-window.addEventListener("message", function (event) {
-  let hostname;
-  try {
-    hostname = new URL(event.origin).hostname;
-  } catch {
-    return;
-  }
-  if (hostname !== "facebook.com" && !hostname.endsWith(".facebook.com")) return;
-
-  let data;
-  try {
-    data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-  } catch {
-    return;
-  }
-
-  if (!data || data.type !== "WA_EMBEDDED_SIGNUP") return;
-  if (!activeSignup) return;
-
-  const payload = data.data || data;
-  activeSignup.wabaId = payload.waba_id || payload.wabaId || null;
-  activeSignup.phoneNumberId = payload.phone_number_id || payload.phoneNumberId || null;
-  completeWhatsAppSignup();
-});
-
-document.getElementById("waBtn").addEventListener("click", function () {
-  const status = document.getElementById("waStatus");
-
-  if (!metaSdkReady || !window.FB) {
-    status.textContent = "Meta est encore en chargement. Réessayez dans quelques secondes.";
-    return;
-  }
-  if (activeSignup) {
-    status.textContent = "Une connexion WhatsApp est déjà en cours.";
-    return;
-  }
-
-  activeSignup = { code: null, wabaId: null, phoneNumberId: null, done: false, timer: null };
-  const signup = activeSignup;
-  status.textContent = "Ouverture de la connexion Meta...";
-
-  signup.timer = setTimeout(function () {
-    if (activeSignup !== signup) return;
-    activeSignup = null;
-    status.textContent = "Délai dépassé. Réessayez la connexion WhatsApp.";
-  }, 120000);
-
-  FB.login(function (response) {
-    if (activeSignup !== signup) return;
-
-    if (response && response.authResponse && response.authResponse.code) {
-      signup.code = response.authResponse.code;
-      status.textContent = "Autorisation reçue. Finalisation de la connexion...";
-      completeWhatsAppSignup();
-    } else {
-      clearTimeout(signup.timer);
-      activeSignup = null;
-      status.textContent = "Connexion Meta annulée ou code d'autorisation absent.";
-    }
-  }, {
-    config_id: META_CONFIG_ID,
-    response_type: "code",
-    override_default_response_type: true,
-    extras: { setup: {}, sessionInfoVersion: "3" }
-  });
-});
-</script>
 
 </body>
 </html>

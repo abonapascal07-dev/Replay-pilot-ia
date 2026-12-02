@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const nodemailer = require('nodemailer');
 const { createClient } = require('@supabase/supabase-js');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
@@ -245,6 +246,44 @@ Write a clear, ready-to-send reply to the customer that solves their issue, buil
   } catch (err) {
     console.error('Erreur /api/generate-reply:', err);
     res.status(500).json({ error: `Erreur IA : ${err.message || 'Erreur inconnue'}` });
+  }
+});
+
+// --- ROUTE ENVOI DE RÉPONSE CLIENT PAR GMAIL ---
+app.post('/api/send-support-reply', async (req, res) => {
+  try {
+    const gmailUser = process.env.GMAIL_USER;
+    const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+    const { customerEmail, subject, replyText } = req.body;
+
+    if (!gmailUser || !gmailPass) {
+      return res.status(500).json({ error: 'GMAIL_USER ou GMAIL_APP_PASSWORD manquant sur Render.' });
+    }
+    if (!customerEmail || !replyText) {
+      return res.status(400).json({ error: 'Adresse e-mail client ou texte de réponse manquant.' });
+    }
+
+    const transporter = nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
+      auth: {
+        user: gmailUser.trim(),
+        pass: gmailPass
+      }
+    });
+
+    await transporter.sendMail({
+      from: gmailUser.trim(),
+      to: customerEmail.trim(),
+      subject: subject || 'Re: Your Store Support Request',
+      text: replyText
+    });
+
+    res.json({ success: true, message: 'E-mail envoyé avec succès depuis Gmail !' });
+  } catch (err) {
+    console.error('Erreur envoi Gmail:', err);
+    res.status(500).json({ error: `Erreur envoi Gmail : ${err.message}` });
   }
 });
 

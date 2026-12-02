@@ -9,10 +9,9 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://supabase.co';
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://zsrkyikjyrfxbdkipnhu.supabase.co';
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const PADDLE_WEBHOOK_SECRET = process.env.PADDLE_WEBHOOK_SECRET || '';
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
@@ -75,7 +74,11 @@ app.get('/auth/google', (req, res) => {
     const authUrl = createOAuth2Client().generateAuthUrl({
       access_type: 'offline',
       prompt: 'consent',
-      scope: ['https://googleapis.com', 'https://googleapis.com', 'https://googleapis.com']
+      scope: [
+        'https://googleapis.com',
+        'https://googleapis.com',
+        'https://googleapis.com'
+      ]
     });
     res.redirect(authUrl);
   } catch (err) {
@@ -168,12 +171,14 @@ app.post('/api/send-support-reply', async (req, res) => {
   try {
     const { customerEmail, subject, replyText, senderEmail } = req.body;
     if (!customerEmail || !replyText) return res.status(400).json({ error: 'E-mail client ou texte manquant.' });
-    if (!RESEND_API_KEY) return res.status(500).json({ error: 'Clé RESEND_API_KEY manquante sur Render.' });
+    
+    const apiKey = (process.env.RESEND_API_KEY || '').trim();
+    if (!apiKey) return res.status(500).json({ error: 'Clé RESEND_API_KEY manquante sur Render.' });
 
     const response = await fetch('https://resend.com', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${RESEND_API_KEY}`,
+        'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
@@ -185,8 +190,18 @@ app.post('/api/send-support-reply', async (req, res) => {
       })
     });
 
-    const data = await response.json();
-    if (!response.ok) return res.status(response.status).json({ error: `Erreur Resend : ${data.message || JSON.stringify(data)}` });
+    const rawText = await response.text();
+    let data = {};
+    try {
+      data = rawText ? JSON.parse(rawText) : {};
+    } catch (e) {
+      return res.status(500).json({ error: `Réponse Resend invalide (${response.status}) : ${rawText || 'vide'}` });
+    }
+
+    if (!response.ok) {
+      return res.status(response.status).json({ error: `Erreur Resend (${response.status}) : ${data.message || rawText}` });
+    }
+
     res.json({ success: true, message: 'E-mail envoyé avec succès !', id: data.id });
   } catch (err) {
     res.status(500).json({ error: `Erreur envoi e-mail : ${err.message}` });
@@ -198,9 +213,4 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get(['/app', '/app.html'], (req, res) => {
   const files = fs.readdirSync(__dirname);
   const appFile = files.find(f => f.trim() === 'app.html');
-  if (appFile) return res.sendFile(path.join(__dirname, appFile));
-  res.status(404).send('Fichier app.html introuvable');
-});
-
-app.listen(PORT, () => console.log(`ABONAVA AI server running on port ${PORT}`));
-  
+      

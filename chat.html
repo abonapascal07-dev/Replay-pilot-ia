@@ -1,178 +1,66 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ReplyPilot AI | Secure Chat</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: Arial, sans-serif; background: #eef2fa; color: #18233c; }
-    .chatbox { max-width: 650px; height: 100dvh; margin: auto; background: white; display: flex; flex-direction: column; }
-    header { background: #101a35; color: white; padding: 20px; }
-    header h2 { margin: 0 0 6px; font-size: 22px; }
-    header p { margin: 0; color: #c7d3f5; font-size: 13px; }
-    .messages { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-    .bubble { padding: 13px 16px; border-radius: 16px; max-width: 88%; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .bot { align-self: flex-start; background: #edf1fa; }
-    .user { align-self: flex-end; background: #4568f5; color: white; }
-    form { display: flex; gap: 8px; padding: 14px; border-top: 1px solid #e6e9f2; }
-    input { flex: 1; min-width: 0; padding: 14px; border: 1px solid #d9dfe9; border-radius: 12px; font-size: 15px; }
-    button { background: #4568f5; color: white; border: 0; border-radius: 12px; padding: 0 18px; font-weight: bold; cursor: pointer; }
-    button:disabled { opacity: .6; }
-    .notice { color: #66728c; text-align: center; padding: 0 15px 12px; font-size: 12px; }
-    .login { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-    .login input { width: 100%; }
-    .login button { padding: 14px; }
-    .hidden { display: none !important; }
-    .signout { background: transparent; border: 1px solid #c7d3f5; padding: 7px 10px; font-size: 12px; float: right; }
-  </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
-<body>
-<div class="chatbox">
-  <header>
-    <button class="signout hidden" id="signOut">Sign out</button>
-    <h2>💬 ReplyPilot AI</h2>
-    <p>Secure Customer Support Assistant</p>
-  </header>
-
-  <section class="login" id="loginSection">
-    <h3>Sign in to continue</h3>
-    <input id="email" type="email" placeholder="Email address" autocomplete="email">
-    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
-    <button id="loginButton">Sign in</button>
-    <p>Don't have an account? <a href="/">Create one here</a>.</p>
-    <p id="loginStatus"></p>
-  </section>
-
-  <div class="messages hidden" id="messages">
-    <div class="bubble bot">Hello! 👋 Welcome to ReplyPilot AI. How can I help you today?</div>
-  </div>
-
-  <form id="chatForm" class="hidden">
-    <input id="customerMessage" placeholder="Type your message..." maxlength="2000" required>
-    <button id="sendButton" type="submit">Send</button>
-  </form>
-  <div class="notice" id="notice">Sign in to use the AI assistant.</div>
-</div>
-
-<script>
-const SUPABASE_URL = "https://zsrkyikjyrfxbdkipnhu.supabase.co";
-const SUPABASE_PUBLIC_KEY = "sb_publishable_z17oqYBS5MKJFEaGH8Rf-w_7UHu4dUs"
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLIC_KEY
-);
-
-const messages = document.getElementById("messages");
-const form = document.getElementById("chatForm");
-const input = document.getElementById("customerMessage");
-const sendButton = document.getElementById("sendButton");
-const notice = document.getElementById("notice");
-const loginSection = document.getElementById("loginSection");
-const loginStatus = document.getElementById("loginStatus");
-const signOut = document.getElementById("signOut");
-let history = [];
-
-function showChat(signedIn) {
-  loginSection.classList.toggle("hidden", signedIn);
-  messages.classList.toggle("hidden", !signedIn);
-  form.classList.toggle("hidden", !signedIn);
-  signOut.classList.toggle("hidden", !signedIn);
-  notice.textContent = signedIn
-    ? "AI assistant · Replies may need verification."
-    : "Sign in to use the AI assistant.";
-  if (!signedIn) history = [];
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABONAVA AI — Business Assistant & Quiz</title>
+<style>
+:root{--bg:#080b18;--panel:#11182c;--line:#26314b;--text:#f5f7ff;--muted:#9da9c3;--purple:#8b5cf6;--blue:#4f8cff;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#0c1121}
+.logo{font-size:21px;font-weight:900}.logo span{color:#9b7bff}
+header a{color:white;text-decoration:none}
+.btn{background:linear-gradient(110deg,var(--purple),var(--blue));border:0;color:white;padding:12px 18px;border-radius:9px;font-weight:bold}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.secondary{background:#202943;border:1px solid var(--line)}
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 68px)}
+aside{background:#0d1426;border-right:1px solid var(--line);padding:22px}
+aside h3{font-size:12px;color:var(--muted);letter-spacing:1px}
+.menu{padding:12px;border-radius:9px;margin:8px 0;color:#dce3f6;background:#151f36;cursor:pointer;border:1px solid transparent;transition:.2s}
+.menu:hover,.menu.active{border-color:var(--purple);background:#1c2846;color:white}
+.mobile-tabs{display:none;gap:8px;margin-bottom:16px}
+.mobile-tabs button{flex:1}
+.main{padding:30px;max-width:1000px;width:100%;margin:auto}
+h1{font-size:30px;margin:0 0 8px}
+.muted{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;margin:18px 0}
+input,textarea,select{width:100%;background:#0b1223;border:1px solid var(--line);border-radius:9px;padding:13px;color:white;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--purple)}
+label{display:block;margin:14px 0 7px;font-size:13px;color:#cbd4e9}
+.auth{max-width:440px;margin:65px auto;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:17px}
+.auth h1{font-size:26px}
+.auth button{width:100%;margin-top:15px}
+.hidden{display:none!important}
+.chat{height:48vh;min-height:300px;overflow:auto;display:flex;flex-direction:column;gap:13px;padding:10px 0}
+.bubble{padding:13px 15px;border-radius:12px;max-width:85%;white-space:pre-wrap;line-height:1.5}
+.user{align-self:flex-end;background:#40316e}
+.assistant{align-self:flex-start;background:#202b45}
+.composer{display:flex;gap:10px;align-items:flex-end}
+.composer textarea{resize:vertical;min-height:52px;max-height:140px}
+.composer button{height:50px}
+.status{font-size:12px;color:#9da9c3;margin-top:12px}
+#message{margin-top:12px;font-size:13px;color:#ffb4b4}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.quiz-card{background:#0b1223;border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.quiz-q{font-weight:bold;margin-bottom:12px;font-size:16px}
+.quiz-options{display:grid;gap:8px}
+.quiz-opt{text-align:left;background:#151f36;border:1px solid var(--line);color:var(--text);padding:11px 14px;border-radius:9px;transition:.15s}
+.quiz-opt:hover:not(:disabled){border-color:var(--purple);background:#1d2a49}
+.quiz-opt.correct{background:rgba(34,197,94,.2);border-color:var(--green);color:#bbf7d0}
+.quiz-opt.wrong{background:rgba(239,68,68,.2);border-color:var(--red);color:#fecaca}
+.quiz-exp{margin-top:10px;font-size:13px;color:#c7d2fe;background:#151f36;padding:10px 12px;border-radius:8px}
+.score-box{background:linear-gradient(110deg,rgba(139,92,246,.2),rgba(79,140,255,.2));border:1px solid var(--purple);padding:16px;border-radius:12px;margin-top:16px;font-weight:bold;text-align:center}
+@media(max-width:700px){
+.layout{grid-template-columns:1fr}
+aside{display:none}
+.mobile-tabs{display:flex}
+.grid-3{grid-template-columns:1fr}
+.main{padding:20px 14px}
+header{padding:0 14px}
 }
-
-function addMessage(text, role) {
-  const bubble = document.createElement("div");
-  bubble.className = "bubble " + role;
-  bubble.textContent = text;
-  messages.appendChild(bubble);
-  messages.scrollTop = messages.scrollHeight;
-}
-
-document.getElementById("loginButton").addEventListener("click", async () => {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  loginStatus.textContent = "Signing in...";
-  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-  loginStatus.textContent = error ? error.message : "";
-});
-
-signOut.addEventListener("click", async () => {
-  await supabaseClient.auth.signOut();
-  window.location.reload();
-});
-
-supabaseClient.auth.onAuthStateChange((_event, session) => {
-  showChat(!!session);
-});
-
-supabaseClient.auth.getSession().then(({ data }) => {
-  showChat(!!data.session);
-});
-
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const text = input.value.trim();
-  if (!text) return;
-
-  const { data: { session } } = await supabaseClient.auth.getSession();
-  if (!session) {
-    showChat(false);
-    return;
-  }
-
-  addMessage(text, "user");
-  input.value = "";
-  sendButton.disabled = true;
-  notice.textContent = "ReplyPilot is typing...";
-
-  try {
-    const nextHistory = [
-      ...history,
-      { role: "user", parts: [{ text }] }
-    ];
-
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${session.access_token}`
-      },
-      body: JSON.stringify({
-  message: text,
-  history: nextHistory
-})
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Unable to generate a reply.");
-    }
-    if (!data.reply) throw new Error("No reply received.");
-
-    addMessage(data.reply, "bot");
-    history = [
-      ...nextHistory,
-      { role: "assistant", parts: [{ text: data.reply }] }
-    ].slice(-20);
-
-    notice.textContent = "AI assistant · Replies may need verification.";
-  } catch (error) {
-    addMessage("Sorry, I can't respond right now. Please try again later.", "bot");
-    notice.textContent = error.message;
-  } finally {
-    sendButton.disabled = false;
-    input.focus();
-  }
-});
-</script>
-</body>
-</html>
+</style>
+<script src="
+  

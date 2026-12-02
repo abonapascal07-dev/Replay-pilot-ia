@@ -210,7 +210,7 @@
 </head>
 <body>
 
-  <div id="authView" class="auth-wrapper" style="display: none;">
+  <div id="authView" class="auth-wrapper" style="display: flex;">
     <div class="auth-card">
       <div class="auth-brand">ABONAVA <span>AI</span></div>
       <div class="auth-sub">Start your 3-day free trial. No credit card required.</div>
@@ -301,7 +301,8 @@
       <button class="btn-logout" style="margin-top: 12px; width: 100%;" onclick="closePaywall()">Close</button>
     </div>
   </div>
-    <script>
+
+  <script>
     const SUPABASE_URL = 'https://zsrkyikjyrfxbdkipnhu.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_z17oqYBS5MKJFEaGH8Rf-w_7UHu4dUs';
     const PADDLE_CLIENT_TOKEN = 'live_cdd6c2541ff4e4f969b8ede5360';
@@ -467,5 +468,79 @@
     }
 
     function closePaywall() {
-      document.getElementById('paywallModal
-      
+      document.getElementById('paywallModal').style.display = 'none';
+    }
+
+    async function generateReply() {
+      const customerMessage = document.getElementById('customerMessage').value.trim();
+      if (!customerMessage) {
+        alert('Please paste a customer message first.');
+        return;
+      }
+
+      const btn = document.getElementById('generateBtn');
+      const output = document.getElementById('replyOutput');
+
+      btn.disabled = true;
+      btn.textContent = 'Generating reply...';
+      output.textContent = 'Analyzing customer message and crafting your reply...';
+
+      try {
+        const res = await fetch('/api/generate-reply', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${currentSession.access_token}`
+          },
+          body: JSON.stringify({
+            customerMessage,
+            storeName: document.getElementById('storeName').value.trim(),
+            tone: document.getElementById('tone').value,
+            language: document.getElementById('language').value,
+            policyContext: document.getElementById('policyContext').value.trim()
+          })
+        });
+
+        const data = await res.json();
+
+        if (res.status === 402 || data.code === 'TRIAL_EXPIRED') {
+          output.textContent = data.error;
+          document.getElementById('paywallModal').style.display = 'flex';
+          return;
+        }
+
+        if (!res.ok) {
+          output.textContent = data.error || 'An error occurred while generating the reply.';
+          return;
+        }
+
+        output.textContent = data.reply;
+      } catch (err) {
+        output.textContent = 'Network error. Please try again.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate AI Reply';
+      }
+    }
+
+    function copyReply() {
+      const text = document.getElementById('replyOutput').textContent;
+      if (!text || text.startsWith('Your generated')) return;
+      navigator.clipboard.writeText(text);
+      const copyBtn = document.getElementById('copyBtn');
+      copyBtn.textContent = 'Copied to Clipboard!';
+      setTimeout(() => { copyBtn.textContent = 'Copy Response'; }, 2000);
+    }
+
+    async function logout() {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      document.getElementById('appView').style.display = 'none';
+      document.getElementById('authView').style.display = 'flex';
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

@@ -239,9 +239,10 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.get('/app', (req, res) => {
+app.get(['/app', '/app.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'app.html'));
 });
+
 
 app.listen(PORT, () => {
   console.log(`ABONAVA AI server running on port ${PORT}`);

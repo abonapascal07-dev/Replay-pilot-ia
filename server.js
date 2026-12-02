@@ -139,7 +139,7 @@ app.post(["/api/chat", "/api/reply"], async (req, res) => {
       : input;
 
     const response = await aiClient.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: "model: "gemini-3.5-flash-lite",
       contents: fullPrompt,
     });
 

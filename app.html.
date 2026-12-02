@@ -1,471 +1,434 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ABONAVA AI — Business Assistant & Quiz</title>
-<style>
-:root{--bg:#080b18;--panel:#11182c;--line:#26314b;--text:#f5f7ff;--muted:#9da9c3;--purple:#8b5cf6;--blue:#4f8cff;--green:#22c55e;--red:#ef4444}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#0c1121}
-.logo{font-size:21px;font-weight:900}.logo span{color:#9b7bff}
-header a{color:white;text-decoration:none}
-.btn{background:linear-gradient(110deg,var(--purple),var(--blue));border:0;color:white;padding:12px 18px;border-radius:9px;font-weight:bold}
-.btn:disabled{opacity:.6;cursor:not-allowed}
-.secondary{background:#202943;border:1px solid var(--line)}
-.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 68px)}
-aside{background:#0d1426;border-right:1px solid var(--line);padding:22px}
-aside h3{font-size:12px;color:var(--muted);letter-spacing:1px}
-.menu{padding:12px;border-radius:9px;margin:8px 0;color:#dce3f6;background:#151f36;cursor:pointer;border:1px solid transparent;transition:.2s}
-.menu:hover,.menu.active{border-color:var(--purple);background:#1c2846;color:white}
-.mobile-tabs{display:none;gap:8px;margin-bottom:16px}
-.mobile-tabs button{flex:1}
-.main{padding:30px;max-width:1000px;width:100%;margin:auto}
-h1{font-size:30px;margin:0 0 8px}
-.muted{color:var(--muted)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;margin:18px 0}
-input,textarea,select{width:100%;background:#0b1223;border:1px solid var(--line);border-radius:9px;padding:13px;color:white;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--purple)}
-label{display:block;margin:14px 0 7px;font-size:13px;color:#cbd4e9}
-.auth{max-width:440px;margin:65px auto;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:17px}
-.auth h1{font-size:26px}
-.auth button{width:100%;margin-top:15px}
-.hidden{display:none!important}
-.chat{height:48vh;min-height:300px;overflow:auto;display:flex;flex-direction:column;gap:13px;padding:10px 0}
-.bubble{padding:13px 15px;border-radius:12px;max-width:85%;white-space:pre-wrap;line-height:1.5}
-.user{align-self:flex-end;background:#40316e}
-.assistant{align-self:flex-start;background:#202b45}
-.composer{display:flex;gap:10px;align-items:flex-end}
-.composer textarea{resize:vertical;min-height:52px;max-height:140px}
-.composer button{height:50px}
-.status{font-size:12px;color:#9da9c3;margin-top:12px}
-#message{margin-top:12px;font-size:13px;color:#ffb4b4}
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.quiz-card{background:#0b1223;border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
-.quiz-q{font-weight:bold;margin-bottom:12px;font-size:16px}
-.quiz-options{display:grid;gap:8px}
-.quiz-opt{text-align:left;background:#151f36;border:1px solid var(--line);color:var(--text);padding:11px 14px;border-radius:9px;transition:.15s}
-.quiz-opt:hover:not(:disabled){border-color:var(--purple);background:#1d2a49}
-.quiz-opt.correct{background:rgba(34,197,94,.2);border-color:var(--green);color:#bbf7d0}
-.quiz-opt.wrong{background:rgba(239,68,68,.2);border-color:var(--red);color:#fecaca}
-.quiz-exp{margin-top:10px;font-size:13px;color:#c7d2fe;background:#151f36;padding:10px 12px;border-radius:8px}
-.score-box{background:linear-gradient(110deg,rgba(139,92,246,.2),rgba(79,140,255,.2));border:1px solid var(--purple);padding:16px;border-radius:12px;margin-top:16px;font-weight:bold;text-align:center}
-@media(max-width:700px){
-.layout{grid-template-columns:1fr}
-aside{display:none}
-.mobile-tabs{display:flex}
-.grid-3{grid-template-columns:1fr}
-.main{padding:20px 14px}
-header{padding:0 14px}
-}
-</style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABONAVA AI — E-Commerce Customer Response Workspace</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #1f293d;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* BANNIÈRE ESSAI GRATUIT / ABONNEMENT */
+    .trial-banner {
+      background: linear-gradient(90deg, #1e3a8a, #1d4ed8);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .trial-banner.expired {
+      background: linear-gradient(90deg, #7f1d1d, #b91c1c);
+    }
+    .trial-banner.active-pro {
+      background: linear-gradient(90deg, #065f46, #047857);
+    }
+    .trial-info { font-size: 0.95rem; font-weight: 500; }
+    .btn-upgrade {
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .btn-upgrade:hover { transform: scale(1.03); }
+
+    /* HEADER */
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(19, 26, 42, 0.8);
+    }
+    .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.5px; color: #fff; }
+    .brand span { color: var(--primary); }
+    .user-controls { display: flex; align-items: center; gap: 12px; }
+    .user-email { font-size: 0.85rem; color: var(--muted); }
+    .btn-logout {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn-logout:hover { color: #fff; border-color: #4b5563; }
+
+    /* CONTENEUR PRINCIPAL */
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 28px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 { font-size: 1.1rem; margin-bottom: 16px; color: #fff; }
+
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
+    input, select, textarea {
+      width: 100%;
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    textarea { min-height: 130px; resize: vertical; line-height: 1.5; }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .reply-box {
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 240px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      font-size: 0.95rem;
+      color: #e5e7eb;
+    }
+    .btn-copy {
+      margin-top: 12px;
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      width: 100%;
+    }
+    .btn-copy:hover { background: #374151; }
+
+    /* MODAL PAYWALL QUAND ESSAI EXPIRÉ */
+    .paywall-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .paywall-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 28px;
+      text-align: center;
+    }
+    .paywall-card h3 { font-size: 1.4rem; margin-bottom: 10px; }
+    .paywall-card p { color: var(--muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px; }
+    .price-tag { font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 18px; }
+    .price-tag span { font-size: 0.95rem; font-weight: 400; color: var(--muted); }
+  </style>
 </head>
 <body>
-<header>
-  <a href="/" class="logo">ABONAVA <span>AI</span></a>
-  <button class="btn secondary" id="logout" onclick="logout()" style="display:none">Sign out</button>
-</header>
 
-<section id="authScreen" class="auth">
-  <h1 id="authTitle">Welcome to ABONAVA AI</h1>
-  <p class="muted" id="authDescription">Sign in to your business workspace.</p>
+  <!-- BANNIÈRE STATUT ESSAI / PRO -->
+  <div id="trialBanner" class="trial-banner" style="display: none;">
+    <div id="trialText" class="trial-info">Checking your subscription status...</div>
+    <button id="upgradeBtn" class="btn-upgrade" onclick="openPaddleCheckout()">Upgrade to Pro ($29/mo)</button>
+  </div>
 
-  <label>Email address</label>
-  <input id="email" type="email" placeholder="you@company.com" autocomplete="email">
-
-  <label>Password</label>
-  <input id="password" type="password" placeholder="Your password" autocomplete="current-password">
-
-  <button class="btn" id="authButton" onclick="authenticate()">Sign in</button>
-  <button class="btn secondary" id="switchButton" onclick="switchAuth()">Create an account</button>
-  <div id="message"></div>
-</section>
-
-<div id="workspace" class="layout hidden">
-  <aside>
-    <div class="logo">ABONAVA <span>AI</span></div>
-    <h3>WORKSPACE</h3>
-    <div class="menu active" id="navChat" onclick="switchTab('chat')">✦ AI Assistant</div>
-    <div class="menu" id="navQuiz" onclick="switchTab('quiz')">📝 AI Quiz</div>
-    <p class="muted" style="font-size:12px;margin-top:30px">Your Business. Powered by Intelligence.</p>
-  </aside>
-
-  <main class="main">
-    <div class="mobile-tabs">
-      <button class="btn" id="mobChat" onclick="switchTab('chat')">✦ AI Assistant</button>
-      <button class="btn secondary" id="mobQuiz" onclick="switchTab('quiz')">📝 AI Quiz</button>
+  <!-- HEADER -->
+  <header>
+    <div class="brand">ABONAVA <span>AI</span></div>
+    <div class="user-controls">
+      <span id="userEmail" class="user-email">Loading...</span>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
     </div>
+  </header>
 
-    <!-- ONGLET CHAT IA -->
-    <div id="chatTab">
-      <h1>AI Assistant</h1>
-      <p class="muted">Your intelligent business response assistant.</p>
+  <!-- WORKSPACE -->
+  <main>
+    <div class="grid">
+      <!-- COLONNE GAUCHE : ENTRÉE CLIENT -->
+      <div class="card">
+        <h2>1. Customer Inquiry & Store Settings</h2>
 
-      <section class="panel">
-        <label>Business name</label>
-        <input id="businessName" placeholder="Enter your business name">
+        <label for="storeName">Store Name</label>
+        <input type="text" id="storeName" placeholder="e.g., LuxeGlow Cosmetics" />
 
-        <label>Business type</label>
-        <input id="businessType" placeholder="Online store, fashion, electronics...">
-
-        <button class="btn secondary" style="margin-top:13px" onclick="saveBusiness()">Save business information</button>
-        <div class="status" id="businessStatus"></div>
-      </section>
-
-      <section class="panel">
-        <h3>Customer conversation</h3>
-        <div class="chat" id="chat">
-          <div class="bubble assistant">Hello! I'm your ABONAVA AI assistant. Send me a customer question and I'll help you prepare a reply.</div>
-        </div>
-
-        <div class="composer">
-          <textarea id="prompt" placeholder="Write a customer message..."></textarea>
-          <button class="btn" onclick="sendMessage()" id="sendButton">Send</button>
-        </div>
-        <div class="status" id="chatStatus">AI assistant ready.</div>
-      </section>
-    </div>
-
-    <!-- ONGLET QUIZ IA -->
-    <div id="quizTab" class="hidden">
-      <h1>AI Quiz Generator</h1>
-      <p class="muted">Generate interactive multiple-choice quizzes on any topic.</p>
-
-      <section class="panel">
-        <label>Quiz Topic / Subject</label>
-        <input id="quizTopic" placeholder="Ex: English Grammar, E-commerce Sales, World History...">
-
-        <div class="grid-3">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
           <div>
-            <label>Difficulty Level</label>
-            <select id="quizLevel">
-              <option value="beginner">Beginner</option>
-              <option value="intermediate" selected>Intermediate</option>
-              <option value="advanced">Advanced</option>
+            <label for="tone">Reply Tone</label>
+            <select id="tone">
+              <option value="Professional, empathetic, and persuasive">Professional & Empathetic</option>
+              <option value="Friendly, warm, and upbeat">Friendly & Warm</option>
+              <option value="Firm, polite, and policy-focused">Polite & Policy-Focused</option>
+              <option value="VIP concierge, apologetic, and retention-oriented">VIP Retention</option>
             </select>
           </div>
           <div>
-            <label>Questions</label>
-            <select id="quizCount">
-              <option value="3">3 Questions</option>
-              <option value="5" selected>5 Questions</option>
-              <option value="10">10 Questions</option>
-            </select>
-          </div>
-          <div>
-            <label>Language</label>
-            <select id="quizLanguage">
-              <option value="English" selected>English</option>
+            <label for="language">Language</label>
+            <select id="language">
+              <option value="English">English (US/UK)</option>
               <option value="French">Français</option>
               <option value="Spanish">Español</option>
+              <option value="German">Deutsch</option>
             </select>
           </div>
         </div>
 
-        <button class="btn" style="margin-top:16px;width:100%" id="generateQuizBtn" onclick="generateQuiz()">Generate Quiz</button>
-        <div class="status" id="quizStatus">Enter a topic and click Generate Quiz.</div>
-      </section>
+        <label for="policyContext">Store Policies / Context (Optional)</label>
+        <input type="text" id="policyContext" placeholder="e.g., 30-day returns, shipping takes 3-5 business days" />
 
-      <div id="quizContainer"></div>
-      <div id="quizScore" class="score-box hidden"></div>
+        <label for="customerMessage">Customer Message *</label>
+        <textarea id="customerMessage" placeholder="Paste the customer's email, DM, or support ticket here..."></textarea>
+
+        <button id="generateBtn" class="btn-primary" onclick="generateReply()">Generate AI Reply</button>
+      </div>
+
+      <!-- COLONNE DROITE : RÉPONSE GÉNÉRÉE -->
+      <div class="card">
+        <h2>2. Ready-to-Send AI Response</h2>
+        <div id="replyOutput" class="reply-box">Your generated customer response will appear here...</div>
+        <button id="copyBtn" class="btn-copy" onclick="copyReply()">Copy Response</button>
+      </div>
     </div>
   </main>
-</div>
 
-<script>
-const SUPABASE_URL = "https://zsrkyikjyrfxbdkipnhu.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_z17oqYBS5MKJFEaGH8Rf-w_7UHu4dUs";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  <!-- PAYWALL MODAL (SI ESSAI EXPIRÉ) -->
+  <div id="paywallModal" class="paywall-overlay">
+    <div class="paywall-card">
+      <h3>Your 3-Day Free Trial Has Ended</h3>
+      <p>Upgrade to <strong>ABONAVA AI Pro</strong> to unlock unlimited AI customer responses, faster support workflows, and higher store conversions.</p>
+      <div class="price-tag">$29 <span>/ month</span></div>
+      <button class="btn-primary" onclick="openPaddleCheckout()">Subscribe Now with Paddle</button>
+      <button class="btn-logout" style="margin-top: 12px; width: 100%;" onclick="closePaywall()">Close</button>
+    </div>
+  </div>
 
-let accessToken = "";
-let isSignup = false;
-let history = [];
-let quizData = [];
-let quizScore = 0;
-let answeredCount = 0;
+  <script>
+    // --- CONFIGURATION SUPABASE & PADDLE LIVE ---
+    const SUPABASE_URL = 'https://zsrkyikjyrfxbdkipnhu.supabase.co';
+    const SUPABASE_ANON_KEY = 'REMPLACE_PAR_TA_CLE_PUBLISHABLE_SUPABASE';
+    const PADDLE_CLIENT_TOKEN = 'live_cdd6c2541ff4e4f969b8ede5360';
+    const PADDLE_PRICE_ID = 'REMPLACE_PAR_TON_PRICE_ID_PADDLE';
 
-function showMessage(text){
-  document.getElementById("message").textContent = text;
-}
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-function switchTab(tab){
-  const isChat = tab === "chat";
-  document.getElementById("chatTab").classList.toggle("hidden", !isChat);
-  document.getElementById("quizTab").classList.toggle("hidden", isChat);
-  document.getElementById("navChat").classList.toggle("active", isChat);
-  document.getElementById("navQuiz").classList.toggle("active", !isChat);
-  document.getElementById("mobChat").className = isChat ? "btn" : "btn secondary";
-  document.getElementById("mobQuiz").className = !isChat ? "btn" : "btn secondary";
-}
+    let currentSession = null;
+    let currentUser = null;
 
-function setSignedInUI(session){
-  if(session && session.access_token){
-    accessToken = session.access_token;
-    document.getElementById("authScreen").classList.add("hidden");
-    document.getElementById("workspace").classList.remove("hidden");
-    document.getElementById("logout").style.display = "block";
-  } else {
-    accessToken = "";
-    document.getElementById("workspace").classList.add("hidden");
-    document.getElementById("authScreen").classList.remove("hidden");
-    document.getElementById("logout").style.display = "none";
-  }
-}
-
-supabaseClient.auth.getSession().then(({ data }) => {
-  setSignedInUI(data.session);
-});
-
-supabaseClient.auth.onAuthStateChange((_event, session) => {
-  setSignedInUI(session);
-});
-
-function switchAuth(){
-  isSignup = !isSignup;
-  document.getElementById("authTitle").textContent =
-    isSignup ? "Create your account" : "Welcome to ABONAVA AI";
-  document.getElementById("authDescription").textContent =
-    isSignup ? "Create your business workspace." : "Sign in to your business workspace.";
-  document.getElementById("authButton").textContent =
-    isSignup ? "Create account" : "Sign in";
-  document.getElementById("switchButton").textContent =
-    isSignup ? "Already have an account? Sign in" : "Create an account";
-  showMessage("");
-}
-
-async function authenticate(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if(!email || !password){
-    showMessage("Please enter your email and password.");
-    return;
-  }
-
-  const btn = document.getElementById("authButton");
-  btn.disabled = true;
-  showMessage("Please wait...");
-
-  try{
-    if(isSignup){
-      const { data, error } = await supabaseClient.auth.signUp({ email, password });
-      if(error) throw error;
-      if(!data.session){
-        showMessage("Account created! Check your email to confirm your account, then sign in.");
-      }
-    } else {
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if(error) throw error;
-      showMessage("");
+    // Initialisation Paddle en mode LIVE
+    if (window.Paddle && PADDLE_CLIENT_TOKEN) {
+      Paddle.Initialize({
+        token: PADDLE_CLIENT_TOKEN,
+        eventCallback: function(data) {
+          if (data.name === 'checkout.completed') {
+            closePaywall();
+            alert('Thank you! Your subscription is activating. Refreshing your workspace...');
+            setTimeout(() => checkSubscriptionStatus(), 2500);
+          }
+        }
+      });
     }
-  }catch(error){
-    showMessage(error.message);
-  }finally{
-    btn.disabled = false;
-  }
-}
 
-async function logout(){
-  await supabaseClient.auth.signOut();
-  history = [];
-  setSignedInUI(null);
-}
+    // --- VÉRIFICATION AUTHENTIFICATION AU CHARGEMENT ---
+    async function initApp() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) {
+        window.location.href = '/';
+        return;
+      }
 
-function saveBusiness(){
-  const name = document.getElementById("businessName").value.trim();
-  const type = document.getElementById("businessType").value.trim();
-  if(!name){
-    document.getElementById("businessStatus").textContent = "Enter your business name first.";
-    return;
-  }
-  localStorage.setItem("abonava_business_name", name);
-  localStorage.setItem("abonava_business_type", type);
-  document.getElementById("businessStatus").textContent = "Business information saved for your AI assistant.";
-}
+      currentSession = session;
+      currentUser = session.user;
+      document.getElementById('userEmail').textContent = currentUser.email;
 
-window.addEventListener("DOMContentLoaded", () => {
-  const savedName = localStorage.getItem("abonava_business_name");
-  const savedType = localStorage.getItem("abonava_business_type");
-  if(savedName) document.getElementById("businessName").value = savedName;
-  if(savedType) document.getElementById("businessType").value = savedType;
-});
+      await checkSubscriptionStatus();
+    }
 
-function addBubble(text, kind){
-  const bubble = document.createElement("div");
-  bubble.className = "bubble " + kind;
-  bubble.textContent = text;
-  const chat = document.getElementById("chat");
-  chat.appendChild(bubble);
-  chat.scrollTop = chat.scrollHeight;
-}
-
-async function sendMessage(){
-  const input = document.getElementById("prompt");
-  const message = input.value.trim();
-  if(!message) return;
-
-  if(!accessToken){
-    document.getElementById("chatStatus").textContent = "Please sign in again.";
-    return;
-  }
-
-  input.value = "";
-  addBubble(message, "user");
-  history.push({ role: "user", content: message });
-
-  const button = document.getElementById("sendButton");
-  button.disabled = true;
-  document.getElementById("chatStatus").textContent = "ABONAVA AI is thinking...";
-
-  try{
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + accessToken
-      },
-      body: JSON.stringify({
-        message,
-        history,
-        businessName: document.getElementById("businessName").value,
-        businessType: document.getElementById("businessType").value
-      })
-    });
-
-    const data = await response.json();
-    if(!response.ok) throw new Error(data.error || data.message || "Chat request failed.");
-
-    const answer = data.reply || data.response || data.text;
-    if(!answer) throw new Error("The server returned no reply.");
-
-    addBubble(answer, "assistant");
-    history.push({ role: "assistant", content: answer });
-    document.getElementById("chatStatus").textContent = "Response received.";
-  }catch(error){
-    addBubble("Sorry, I couldn't get a response: " + error.message, "assistant");
-    document.getElementById("chatStatus").textContent = "An error occurred.";
-  }finally{
-    button.disabled = false;
-  }
-}
-
-document.getElementById("prompt").addEventListener("keydown", function(event){
-  if(event.key === "Enter" && !event.shiftKey){
-    event.preventDefault();
-    sendMessage();
-  }
-});
-
-// ==========================================
-// LOGIQUE DU QUIZ IA
-// ==========================================
-
-async function generateQuiz(){
-  const topic = document.getElementById("quizTopic").value.trim();
-  const level = document.getElementById("quizLevel").value;
-  const count = Number(document.getElementById("quizCount").value);
-  const language = document.getElementById("quizLanguage").value;
-
-  if(!topic){
-    document.getElementById("quizStatus").textContent = "Please enter a topic first.";
-    return;
-  }
-
-  const btn = document.getElementById("generateQuizBtn");
-  const container = document.getElementById("quizContainer");
-  const scoreBox = document.getElementById("quizScore");
-
-  btn.disabled = true;
-  scoreBox.classList.add("hidden");
-  container.innerHTML = "";
-  document.getElementById("quizStatus").textContent = "Generating your quiz with ABONAVA AI...";
-
-  try{
-    const response = await fetch("/api/quiz", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + accessToken
-      },
-      body: JSON.stringify({ topic, level, count, language })
-    });
-
-    const data = await response.json();
-    if(!response.ok) throw new Error(data.error || "Failed to generate quiz.");
-    if(!data.questions || !Array.isArray(data.questions)) throw new Error("Invalid quiz format.");
-
-    quizData = data.questions;
-    quizScore = 0;
-    answeredCount = 0;
-    renderQuiz();
-    document.getElementById("quizStatus").textContent = "Quiz ready! Select an answer for each question.";
-  }catch(error){
-    document.getElementById("quizStatus").textContent = "Error: " + error.message;
-  }finally{
-    btn.disabled = false;
-  }
-}
-
-function renderQuiz(){
-  const container = document.getElementById("quizContainer");
-  container.innerHTML = "";
-
-  quizData.forEach((item, qIndex) => {
-    const card = document.createElement("div");
-    card.className = "quiz-card";
-
-    const title = document.createElement("div");
-    title.className = "quiz-q";
-    title.textContent = `${qIndex + 1}. ${item.question}`;
-    card.appendChild(title);
-
-    const optionsDiv = document.createElement("div");
-    optionsDiv.className = "quiz-options";
-
-    const expDiv = document.createElement("div");
-    expDiv.className = "quiz-exp hidden";
-    expDiv.textContent = "💡 " + (item.explanation || "");
-
-    item.options.forEach(opt => {
-      const btn = document.createElement("button");
-      btn.className = "quiz-opt";
-      btn.textContent = opt;
-      btn.onclick = () => {
-        const allBtns = optionsDiv.querySelectorAll("button");
-        allBtns.forEach(b => {
-          b.disabled = true;
-          if(b.textContent.trim() === item.answer.trim()){
-            b.classList.add("correct");
+    // --- VÉRIFICATION STATUT ESSAI / ABONNEMENT ---
+    async function checkSubscriptionStatus() {
+      try {
+        const res = await fetch('/api/subscription-status', {
+          headers: {
+            'Authorization': `Bearer ${currentSession.access_token}`
           }
         });
+        const data = await res.json();
 
-        if(opt.trim() === item.answer.trim()){
-          quizScore++;
+        const banner = document.getElementById('trialBanner');
+        const trialText = document.getElementById('trialText');
+        const upgradeBtn = document.getElementById('upgradeBtn');
+
+        banner.style.display = 'flex';
+
+        if (data.status === 'active') {
+          banner.className = 'trial-banner active-pro';
+          trialText.innerHTML = '<strong>ABONAVA AI Pro Active</strong> — Unlimited AI customer replies enabled.';
+          upgradeBtn.style.display = 'none';
+          closePaywall();
+        } else if (data.status === 'trialing' && data.hasAccess) {
+          banner.className = 'trial-banner';
+          const dayLabel = data.daysLeft === 1 ? '1 day' : `${data.daysLeft} days`;
+          trialText.innerHTML = `Free Trial Active: <strong>${dayLabel} remaining</strong>. Upgrade anytime to keep uninterrupted access.`;
+          upgradeBtn.style.display = 'inline-block';
         } else {
-          btn.classList.add("wrong");
+          banner.className = 'trial-banner expired';
+          trialText.innerHTML = '<strong>Your 3-day free trial has expired.</strong> Subscribe to continue generating replies.';
+          upgradeBtn.style.display = 'inline-block';
+          document.getElementById('paywallModal').style.display = 'flex';
+        }
+      } catch (err) {
+        console.error('Error checking subscription:', err);
+      }
+    }
+
+    // --- OUVRIR LE PAIEMENT PADDLE ---
+    function openPaddleCheckout() {
+      if (!window.Paddle || PADDLE_PRICE_ID.startsWith('REMPLACE')) {
+        alert('Configure ton PADDLE_PRICE_ID (pri_...) dans app.html pour ouvrir le paiement.');
+        return;
+      }
+
+      Paddle.Checkout.open({
+        items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
+        customer: {
+          email: currentUser.email
+        },
+        customData: {
+          user_id: currentUser.id
+        }
+      });
+    }
+
+    function closePaywall() {
+      document.getElementById('paywallModal').style.display = 'none';
+    }
+
+    // --- GÉNÉRER LA RÉPONSE IA ---
+    async function generateReply() {
+      const customerMessage = document.getElementById('customerMessage').value.trim();
+      if (!customerMessage) {
+        alert('Please paste a customer message first.');
+        return;
+      }
+
+      const btn = document.getElementById('generateBtn');
+      const output = document.getElementById('replyOutput');
+
+      btn.disabled = true;
+      btn.textContent = 'Generating reply...';
+      output.textContent = 'Analyzing customer message and crafting your reply...';
+
+      try {
+        const res = await fetch('/api/generate-reply', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${currentSession.access_token}`
+          },
+          body: JSON.stringify({
+            customerMessage,
+            storeName: document.getElementById('storeName').value.trim(),
+            tone: document.getElementById('tone').value,
+            language: document.getElementById('language').value,
+            policyContext: document.getElementById('policyContext').value.trim()
+          })
+        });
+
+        const data = await res.json();
+
+        if (res.status === 402 || data.code === 'TRIAL_EXPIRED') {
+          output.textContent = data.error;
+          document.getElementById('paywallModal').style.display = 'flex';
+          return;
         }
 
-        if(item.explanation) expDiv.classList.remove("hidden");
-        answeredCount++;
-
-        if(answeredCount === quizData.length){
-          const scoreBox = document.getElementById("quizScore");
-          scoreBox.textContent = `🎉 Quiz completed! Your score: ${quizScore} / ${quizData.length}`;
-          scoreBox.classList.remove("hidden");
+        if (!res.ok) {
+          output.textContent = data.error || 'An error occurred while generating the reply.';
+          return;
         }
-      };
-      optionsDiv.appendChild(btn);
-    });
 
-    card.appendChild(optionsDiv);
-    card.appendChild(expDiv);
-    container.appendChild(card);
-  });
-}
-</script>
+        output.textContent = data.reply;
+      } catch (err) {
+        output.textContent = 'Network error. Please try again.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate AI Reply';
+      }
+    }
+
+    // --- COPIER LA RÉPONSE ---
+    function copyReply() {
+      const text = document.getElementById('replyOutput').textContent;
+      if (!text || text.startsWith('Your generated')) return;
+      navigator.clipboard.writeText(text);
+      const copyBtn = document.getElementById('copyBtn');
+      copyBtn.textContent = 'Copied to Clipboard!';
+      setTimeout(() => { copyBtn.textContent = 'Copy Response'; }, 2000);
+    }
+
+    // --- DÉCONNEXION ---
+    async function logout() {
+      await supabaseClient.auth.signOut();
+      window.location.href = '/';
+    }
+
+    initApp();
+  </script>
 </body>
 </html>

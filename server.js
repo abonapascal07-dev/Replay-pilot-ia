@@ -19,13 +19,11 @@ function sendPage(res, names) {
 app.use(express.static(PUBLIC_DIR, { index: false }));
 
 // Accueil ABONAVA AI
-// Essaie landing.html, puis index.html si landing.html n'existe pas.
 app.get(["/", "/landing.html"], (req, res) => {
   sendPage(res, ["landing.html", "index.html"]);
 });
 
 // Application
-// Essaie app.html, puis chat.html si app.html n'existe pas.
 app.get(["/app", "/app.html"], (req, res) => {
   sendPage(res, ["app.html", "chat.html"]);
 });

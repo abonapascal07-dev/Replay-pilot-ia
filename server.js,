@@ -1,27 +1,52 @@
-
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
-// Fichiers du site
-app.use(express.static(PUBLIC_DIR));
+// Envoie la première page trouvée parmi les noms donnés,
+// d'abord dans public/, puis à la racine du dépôt.
+function sendPage(res, names) {
+  for (const name of names) {
+    for (const base of [PUBLIC_DIR, __dirname]) {
+      const file = path.join(base, name);
+      if (fs.existsSync(file)) {
+        return res.sendFile(file);
+      }
+    }
+  }
+  return res.status(404).send('Page introuvable : ' + names.join(' ou '));
+}
 
-// Page d'accueil ABONAVA AI
-app.get('/', (req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, 'landing.html'));
+app.use(express.static(PUBLIC_DIR, { index: false }));
+
+// Accueil ABONAVA AI
+app.get(['/', '/landing.html'], (req, res) => {
+  sendPage(res, ['landing.html', 'index.html']);
 });
 
 // Application
-app.get('/app', (req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, 'app.html'));
+app.get(['/app', '/app.html'], (req, res) => {
+  sendPage(res, ['app.html', 'chat.html']);
 });
 
-app.get('/app.html', (req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, 'app.html'));
+app.get(['/pricing', '/pricing.html'], (req, res) => {
+  sendPage(res, ['pricing.html']);
+});
+
+app.get('/terms.html', (req, res) => {
+  sendPage(res, ['terms.html']);
+});
+
+app.get('/privacy.html', (req, res) => {
+  sendPage(res, ['privacy.html']);
+});
+
+app.get('/refund.html', (req, res) => {
+  sendPage(res, ['refund.html']);
 });
 
 // Vérification du serveur
@@ -34,4 +59,4 @@ app.get('/health', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`ABONAVA AI running on port ${PORT}`);
-});
+}); 

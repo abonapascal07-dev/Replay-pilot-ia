@@ -1,1 +1,280 @@
-Preserve ABONAVA AI application.
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABONAVA AI — Business Assistant</title>
+<style>
+:root{--bg:#080b18;--panel:#11182c;--line:#26314b;--text:#f5f7ff;--muted:#9da9c3;--purple:#8b5cf6;--blue:#4f8cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#0c1121}
+.logo{font-size:21px;font-weight:900}.logo span{color:#9b7bff}
+header a{color:white;text-decoration:none}
+.btn{background:linear-gradient(110deg,var(--purple),var(--blue));border:0;color:white;padding:12px 18px;border-radius:9px;font-weight:bold}
+.secondary{background:#202943;border:1px solid var(--line)}
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 68px)}
+aside{background:#0d1426;border-right:1px solid var(--line);padding:22px}
+aside h3{font-size:12px;color:var(--muted);letter-spacing:1px}
+.menu{padding:12px;border-radius:9px;margin:8px 0;color:#dce3f6;background:#151f36}
+.main{padding:30px;max-width:1000px;width:100%;margin:auto}
+h1{font-size:30px;margin:0 0 8px}
+.muted{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;margin:18px 0}
+input,textarea{width:100%;background:#0b1223;border:1px solid var(--line);border-radius:9px;padding:13px;color:white;outline:none}
+input:focus,textarea:focus{border-color:var(--purple)}
+label{display:block;margin:14px 0 7px;font-size:13px;color:#cbd4e9}
+.auth{max-width:440px;margin:65px auto;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:17px}
+.auth h1{font-size:26px}
+.auth button{width:100%;margin-top:15px}
+.hidden{display:none!important}
+.chat{height:48vh;min-height:300px;overflow:auto;display:flex;flex-direction:column;gap:13px;padding:10px 0}
+.bubble{padding:13px 15px;border-radius:12px;max-width:85%;white-space:pre-wrap;line-height:1.5}
+.user{align-self:flex-end;background:#40316e}
+.assistant{align-self:flex-start;background:#202b45}
+.composer{display:flex;gap:10px;align-items:flex-end}
+.composer textarea{resize:vertical;min-height:52px;max-height:140px}
+.composer button{height:50px}
+.status{font-size:12px;color:#9da9c3;margin-top:12px}
+#message{margin-top:12px;font-size:13px;color:#ffb4b4}
+@media(max-width:700px){
+.layout{grid-template-columns:1fr}
+aside{display:none}
+.main{padding:20px 14px}
+header{padding:0 14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a href="/" class="logo">ABONAVA <span>AI</span></a>
+  <button class="btn secondary" id="logout" onclick="logout()" style="display:none">Sign out</button>
+</header>
+
+<section id="authScreen" class="auth">
+  <h1 id="authTitle">Welcome to ABONAVA AI</h1>
+  <p class="muted" id="authDescription">Sign in to your business workspace.</p>
+
+  <label>Email address</label>
+  <input id="email" type="email" placeholder="you@company.com" autocomplete="email">
+
+  <label>Password</label>
+  <input id="password" type="password" placeholder="Your password" autocomplete="current-password">
+
+  <button class="btn" id="authButton" onclick="authenticate()">Sign in</button>
+  <button class="btn secondary" id="switchButton" onclick="switchAuth()">Create an account</button>
+  <div id="message"></div>
+</section>
+
+<div id="workspace" class="layout hidden">
+  <aside>
+    <div class="logo">ABONAVA <span>AI</span></div>
+    <h3>WORKSPACE</h3>
+    <div class="menu">✦ AI Assistant</div>
+    <div class="menu">💬 Conversations</div>
+    <div class="menu">⚙ Business settings</div>
+    <p class="muted" style="font-size:12px;margin-top:30px">Your Business. Powered by Intelligence.</p>
+  </aside>
+
+  <main class="main">
+    <h1>AI Assistant</h1>
+    <p class="muted">Your intelligent business response assistant.</p>
+
+    <section class="panel">
+      <label>Business name</label>
+      <input id="businessName" placeholder="Enter your business name">
+
+      <label>Business type</label>
+      <input id="businessType" placeholder="Online store, fashion, electronics...">
+
+      <button class="btn secondary" style="margin-top:13px" onclick="saveBusiness()">Save business information</button>
+      <div class="status" id="businessStatus"></div>
+    </section>
+
+    <section class="panel">
+      <h3>Customer conversation</h3>
+      <div class="chat" id="chat">
+        <div class="bubble assistant">Hello! I'm your ABONAVA AI assistant. Send me a customer question and I'll help you prepare a reply.</div>
+      </div>
+
+      <div class="composer">
+        <textarea id="prompt" placeholder="Write a customer message..."></textarea>
+        <button class="btn" onclick="sendMessage()" id="sendButton">Send</button>
+      </div>
+      <div class="status" id="chatStatus">AI assistant ready.</div>
+    </section>
+  </main>
+</div>
+
+<script>
+const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+let accessToken = "";
+let isSignup = false;
+let history = [];
+
+function showMessage(text){
+  document.getElementById("message").textContent = text;
+}
+
+function switchAuth(){
+  isSignup = !isSignup;
+  document.getElementById("authTitle").textContent =
+    isSignup ? "Create your account" : "Welcome to ABONAVA AI";
+  document.getElementById("authDescription").textContent =
+    isSignup ? "Create your business workspace." : "Sign in to your business workspace.";
+  document.getElementById("authButton").textContent =
+    isSignup ? "Create account" : "Sign in";
+  document.getElementById("switchButton").textContent =
+    isSignup ? "Already have an account? Sign in" : "Create an account";
+  showMessage("");
+}
+
+async function authenticate(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){
+    showMessage("Please enter your email and password.");
+    return;
+  }
+
+  if(SUPABASE_URL.includes("YOUR_PROJECT") || SUPABASE_ANON_KEY.includes("YOUR_")){
+    showMessage("Supabase configuration is missing. Contact your administrator.");
+    return;
+  }
+
+  const endpoint = isSignup ? "signup" : "token?grant_type=password";
+
+  try{
+    const response = await fetch(SUPABASE_URL + "/auth/v1/" + endpoint,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":SUPABASE_ANON_KEY
+      },
+      body:JSON.stringify({email,password})
+    });
+
+    const data = await response.json();
+
+    if(!response.ok) throw new Error(data.msg || data.message || data.error_description || "Authentication failed.");
+
+    if(isSignup && !data.access_token){
+      showMessage("Account created. Check your email to confirm your account, then sign in.");
+      return;
+    }
+
+    accessToken = data.access_token;
+    if(!accessToken) throw new Error("No access token returned. Check your email confirmation.");
+
+    document.getElementById("authScreen").classList.add("hidden");
+    document.getElementById("workspace").classList.remove("hidden");
+    document.getElementById("logout").style.display="block";
+  }catch(error){
+    showMessage(error.message);
+  }
+}
+
+async function logout(){
+  try{
+    if(accessToken){
+      await fetch(SUPABASE_URL + "/auth/v1/logout",{
+        method:"POST",
+        headers:{"apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+accessToken}
+      });
+    }
+  }catch(e){}
+  accessToken="";
+  history=[];
+  document.getElementById("workspace").classList.add("hidden");
+  document.getElementById("authScreen").classList.remove("hidden");
+  document.getElementById("logout").style.display="none";
+}
+
+async function saveBusiness(){
+  const name=document.getElementById("businessName").value.trim();
+  const type=document.getElementById("businessType").value.trim();
+
+  if(!name){
+    document.getElementById("businessStatus").textContent="Enter your business name first.";
+    return;
+  }
+
+  document.getElementById("businessStatus").textContent =
+    "Business information entered. Database saving must be connected to your existing backend.";
+}
+
+function addBubble(text,kind){
+  const bubble=document.createElement("div");
+  bubble.className="bubble "+kind;
+  bubble.textContent=text;
+  const chat=document.getElementById("chat");
+  chat.appendChild(bubble);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+async function sendMessage(){
+  const input=document.getElementById("prompt");
+  const message=input.value.trim();
+  if(!message) return;
+
+  if(!accessToken){
+    document.getElementById("chatStatus").textContent="Please sign in again.";
+    return;
+  }
+
+  input.value="";
+  addBubble(message,"user");
+  history.push({role:"user",content:message});
+
+  const button=document.getElementById("sendButton");
+  button.disabled=true;
+  document.getElementById("chatStatus").textContent="ABONAVA AI is thinking...";
+
+  try{
+    const response=await fetch("/api/chat",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer "+accessToken
+      },
+      body:JSON.stringify({
+        message,
+        history,
+        businessName:document.getElementById("businessName").value,
+        businessType:document.getElementById("businessType").value
+      })
+    });
+
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error || data.message || "Chat request failed.");
+
+    const answer=data.reply || data.response || data.text;
+    if(!answer) throw new Error("The server returned no reply. Check the /api/chat response format.");
+
+    addBubble(answer,"assistant");
+    history.push({role:"assistant",content:answer});
+    document.getElementById("chatStatus").textContent="Response received.";
+  }catch(error){
+    addBubble("Sorry, I couldn't get a response: "+error.message,"assistant");
+    document.getElementById("chatStatus").textContent="An error occurred.";
+  }finally{
+    button.disabled=false;
+  }
+}
+
+document.getElementById("prompt").addEventListener("keydown",function(event){
+  if(event.key==="Enter" && !event.shiftKey){
+    event.preventDefault();
+    sendMessage();
+  }
+});
+</script>
+</body>
+</html>
+

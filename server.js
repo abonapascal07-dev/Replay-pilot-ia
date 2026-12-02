@@ -235,16 +235,25 @@ Write a clear, ready-to-send reply to the customer that solves their issue, buil
 });
 
 // --- ROUTES PAGES HTML ---
+const fs = require('fs');
+
+app.use(express.static(__dirname));
+
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 app.get(['/app', '/app.html'], (req, res) => {
-  res.sendFile(path.join(__dirname, 'app.html'));
+  const files = fs.readdirSync(__dirname);
+  const appFile = files.find(f => f.trim() === 'app.html');
+  if (appFile) {
+    return res.sendFile(path.join(__dirname, appFile));
+  }
+  res.status(404).send('Fichiers présents sur Render : ' + files.join(', '));
 });
-
 
 app.listen(PORT, () => {
   console.log(`ABONAVA AI server running on port ${PORT}`);
 });
+
   

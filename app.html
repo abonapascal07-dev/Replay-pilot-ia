@@ -1,3 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABONAVA AI — E-Commerce Customer Response Workspace</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #1f293d;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    .auth-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      padding: 28px;
+    }
+    .auth-brand { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 6px; }
+    .auth-brand span { color: var(--primary); }
+    .auth-sub { text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 22px; line-height: 1.4; }
+    .otp-input {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 8px;
+    }
+    .auth-msg {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      text-align: center;
+      min-height: 20px;
+      line-height: 1.4;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-top: 12px;
+      width: 100%;
+      text-align: center;
+      text-decoration: underline;
+    }
+
+    .trial-banner {
+      background: linear-gradient(90deg, #1e3a8a, #1d4ed8);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .trial-banner.expired { background: linear-gradient(90deg, #7f1d1d, #b91c1c); }
+    .trial-banner.active-pro { background: linear-gradient(90deg, #065f46, #047857); }
+    .trial-info { font-size: 0.95rem; font-weight: 500; }
+    .btn-upgrade {
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(19, 26, 42, 0.8);
+    }
+    .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.5px; color: #fff; }
+    .brand span { color: var(--primary); }
+    .user-controls { display: flex; align-items: center; gap: 12px; }
+    .user-email { font-size: 0.85rem; color: var(--muted); }
+    .btn-logout {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn-logout:hover { color: #fff; border-color: #4b5563; }
+
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+    .inbox-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .inbox-status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+      margin-bottom: 4px;
+    }
+    .inbox-status-badge.connected {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+    }
+    .inbox-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      flex: 1;
+      min-width: 260px;
+      justify-content: flex-end;
+    }
+    .inbox-controls input {
+      max-width: 260px;
+      margin: 0;
+    }
+    .btn-connect {
+      background: var(--accent);
+      color: #06281e;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 { font-size: 1.1rem; margin-bottom: 16px; color: #fff; }
+
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
+    input, select, textarea {
+      width: 100%;
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    textarea { min-height: 130px; resize: vertical; line-height: 1.5; }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .reply-box {
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 240px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      font-size: 0.95rem;
+      color: #e5e7eb;
+    }
+    .btn-copy {
+      margin-top: 12px;
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      width: 100%;
+    }
+
+    .paywall-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .paywall-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 28px;
+      text-align: center;
+    }
+    .paywall-card h3 { font-size: 1.4rem; margin-bottom: 10px; }
+    .paywall-card p { color: var(--muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px; }
+    .price-tag { font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 18px; }
+    .price-tag span { font-size: 0.95rem; font-weight: 400; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <div id="authView" class="auth-wrapper" style="display: flex;">
+    <div class="auth-card">
+      <div class="auth-brand">ABONAVA <span>AI</span></div>
+      <div class="auth-sub">Sign in with your store email to receive a 6-digit verification code and start your 3-day free trial.</div>
+
+      <div id="stepEmail">
+        <label for="authEmail">Store / Work Email</label>
+        <input type="email" id="authEmail" placeholder="founder@yourstore.com" />
+        <button id="sendCodeBtn" class="btn-primary" onclick="sendOtpCode()">Continue with Email (Send 6-Digit Code)</button>
+      </div>
+
+      <div id="stepOtp" style="display: none;">
+        <label for="otpCode">Enter 6-Digit Code sent to <strong id="sentToEmail"></strong></label>
+        <input type="text" id="otpCode" class="otp-input" maxlength="6" inputmode="numeric" placeholder="000000" />
+        <button id="verifyCodeBtn" class="btn-primary" onclick="verifyOtpCode()">Verify Code & Start 3-Day Trial</button>
+        <button class="link-btn" onclick="resetToEmailStep()">Use a different email address</button>
+      </div>
+
+      <div id="authMessage" class="auth-msg"></div>
+    </div>
+  </div>
+
+  <div id="appView" style="display: none; flex-direction: column; min-height: 100vh;">
+    <div id="trialBanner" class="trial-banner" style="display: none;">
+      <div id="trialText" class="trial-info">Checking your subscription status...</div>
+      <button id="upgradeBtn" class="btn-upgrade" onclick="openPaddleCheckout()">Activate Card / Pro ($299/mo)</button>
+    </div>
+
+    <header>
+      <div class="brand">ABONAVA <span>AI</span></div>
+      <div class="user-controls">
+        <span id="userEmail" class="user-email">Loading...</span>
+        <button class="btn-logout" onclick="logout()">Sign Out</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="inbox-card">
+        <div>
+          <span id="inboxBadge" class="inbox-status-badge">Auto-Reply Standby</span>
+          <div style="font-weight: 700; font-size: 1rem;">Connect Store Support Email</div>
+          <div id="inboxDesc" style="font-size: 0.85rem; color: var(--muted);">Link your store email (Gmail / Outlook / Support) to enable automatic AI customer replies.</div>
+        </div>
+        <div class="inbox-controls">
+          <input type="email" id="supportInboxEmail" placeholder="support@yourstore.com" />
+          <button id="connectInboxBtn" class="btn-connect" onclick="connectStoreInbox()">Connect Email</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>1. Customer Inquiry & Store Settings</h2>
+
+          <label for="storeName">Store Name</label>
+          <input type="text" id="storeName" placeholder="e.g., LuxeGlow Cosmetics" />
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label for="tone">Reply Tone</label>
+              <select id="tone">
+                <option value="Professional, empathetic, and persuasive">Professional & Empathetic</option>
+                <option value="Friendly, warm, and upbeat">Friendly & Warm</option>
+                <option value="Firm, polite, and policy-focused">Polite & Policy-Focused</option>
+                <option value="VIP concierge, apologetic, and retention-oriented">VIP Retention</option>
+              </select>
+            </div>
+            <div>
+              <label for="language">Language</label>
+              <select id="language">
+                <option value="English">English (US/UK)</option>
+                <option value="French">Français</option>
+                <option value="Spanish">Español</option>
+                <option value="German">Deutsch</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="policyContext">Store Policies / Context (Optional)</label>
+          <input type="text" id="policyContext" placeholder="e.g., 30-day returns, shipping takes 3-5 business days" />
+
+          <label for="customerMessage">Customer Message *</label>
+          <textarea id="customerMessage" placeholder="Paste the customer's email, DM, or support ticket here..."></textarea>
+
+          <button id="generateBtn" class="btn-primary" onclick="generateReply()">Generate AI Reply</button>
+        </div>
+
+        <div class="card">
+          <h2>2. Ready-to-Send AI Response</h2>
+          <div id="replyOutput" class="reply-box">Your generated customer response will appear here...</div>
+          <button id="copyBtn" class="btn-copy" onclick="copyReply()">Copy Response</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="paywallModal" class="paywall-overlay">
+    <div class="paywall-card">
+      <h3 id="paywallTitle">Start Your 3-Day Free Trial</h3>
+      <p id="paywallDesc">Add your card to activate <strong>ABONAVA AI Pro</strong> ($299/mo after your 3-day free trial) and unlock automated customer email responses.</p>
+      <div class="price-tag">$299 <span>/ month</span></div>
+      <button class="btn-primary" onclick="openPaddleCheckout()">Continue with Card (Paddle)</button>
+      <button class="btn-logout" style="margin-top: 12px; width: 100%;" onclick="closePaywall()">Explore Workspace First</button>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = 'https://zsrkyikjyrfxbdkipnhu.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_z17oqYBS5MKJFEaGH8Rf-w_7UHu4dUs';
@@ -199,125 +565,4 @@
           document.getElementById('paywallModal').style.display = 'flex';
         }
       } catch (err) {
-        console.error('Error checking subscription:', err);
-      }
-    }
-
-    function openPaddleCheckout() {
-      if (!window.Paddle || !PADDLE_PRICE_ID) {
-        alert('Paddle checkout is loading. Please try again in a second.');
-        return;
-      }
-
-      Paddle.Checkout.open({
-        items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
-        customer: { email: currentUser.email },
-        customData: { user_id: currentUser.id }
-      });
-    }
-
-    function closePaywall() {
-      document.getElementById('paywallModal').style.display = 'none';
-    }
-
-    function connectStoreInbox() {
-      const inboxEmail = document.getElementById('supportInboxEmail').value.trim();
-      if (!inboxEmail || !inboxEmail.includes('@')) {
-        alert('Please enter your store support email address.');
-        return;
-      }
-      localStorage.setItem('abonava_connected_inbox_' + currentUser.id, inboxEmail);
-      updateInboxUI(inboxEmail);
-    }
-
-    function loadSavedInbox() {
-      if (!currentUser) return;
-      const saved = localStorage.getItem('abonava_connected_inbox_' + currentUser.id);
-      if (saved) {
-        document.getElementById('supportInboxEmail').value = saved;
-        updateInboxUI(saved);
-      }
-    }
-
-    function updateInboxUI(email) {
-      const badge = document.getElementById('inboxBadge');
-      const desc = document.getElementById('inboxDesc');
-      const btn = document.getElementById('connectInboxBtn');
-      badge.textContent = 'Auto-Reply Connected';
-      badge.className = 'inbox-status-badge connected';
-      desc.innerHTML = `Connected to <strong>${email}</strong> — ABONAVA AI is ready to process and draft replies automatically.`;
-      btn.textContent = 'Connected ✓';
-    }
-
-    async function generateReply() {
-      const customerMessage = document.getElementById('customerMessage').value.trim();
-      if (!customerMessage) {
-        alert('Please paste a customer message first.');
-        return;
-      }
-
-      const btn = document.getElementById('generateBtn');
-      const output = document.getElementById('replyOutput');
-
-      btn.disabled = true;
-      btn.textContent = 'Generating reply...';
-      output.textContent = 'Analyzing customer message and crafting your reply...';
-
-      try {
-        const res = await fetch('/api/generate-reply', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${currentSession.access_token}`
-          },
-          body: JSON.stringify({
-            customerMessage,
-            storeName: document.getElementById('storeName').value.trim(),
-            tone: document.getElementById('tone').value,
-            language: document.getElementById('language').value,
-            policyContext: document.getElementById('policyContext').value.trim()
-          })
-        });
-
-        const data = await res.json();
-
-        if (res.status === 402 || data.code === 'TRIAL_EXPIRED') {
-          output.textContent = data.error;
-          document.getElementById('paywallModal').style.display = 'flex';
-          return;
-        }
-
-        if (!res.ok) {
-          output.textContent = data.error || 'An error occurred while generating the reply.';
-          return;
-        }
-
-        output.textContent = data.reply;
-      } catch (err) {
-        output.textContent = 'Network error. Please try again.';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Generate AI Reply';
-      }
-    }
-
-    function copyReply() {
-      const text = document.getElementById('replyOutput').textContent;
-      if (!text || text.startsWith('Your generated')) return;
-      navigator.clipboard.writeText(text);
-      const copyBtn = document.getElementById('copyBtn');
-      copyBtn.textContent = 'Copied to Clipboard!';
-      setTimeout(() => { copyBtn.textContent = 'Copy Response'; }, 2000);
-    }
-
-    async function logout() {
-      if (supabaseClient) {
-        await supabaseClient.auth.signOut();
-      }
-      resetToEmailStep();
-      document.getElementById('appView').style.display = 'none';
-      document.getElementById('authView').style.display = 'flex';
-    }
-
-    initApp();
-      </script>
+        console.error('Error checking subscription:', err

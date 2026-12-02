@@ -137,13 +137,9 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--warning);
-      margin-bottom: 4px;
-    }
-    .inbox-status-badge.connected {
       background: rgba(16, 185, 129, 0.15);
       color: var(--accent);
+      margin-bottom: 4px;
     }
     .inbox-controls {
       display: flex;
@@ -191,7 +187,7 @@
       outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--primary); }
-    textarea { min-height: 130px; resize: vertical; line-height: 1.5; }
+    textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
 
     .btn-primary {
       width: 100%;
@@ -208,19 +204,22 @@
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .reply-box {
-      background: #0b0f19;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
-      min-height: 240px;
-      white-space: pre-wrap;
-      line-height: 1.6;
-      font-size: 0.95rem;
-      color: #e5e7eb;
-    }
-    .btn-copy {
+    .btn-send-email {
+      width: 100%;
       margin-top: 12px;
+      background: var(--accent);
+      color: #06281e;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-send-email:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-copy {
+      margin-top: 10px;
       background: #1f2937;
       color: #fff;
       border: 1px solid var(--border);
@@ -266,15 +265,16 @@
 
       <div id="stepEmail">
         <label for="authEmail">Store / Work Email</label>
-        <input type="email" id="authEmail" placeholder="founder@yourstore.com" />
-        <button id="sendCodeBtn" class="btn-primary" onclick="sendOtpCode()">Continue with Email (Send 6-Digit Code)</button>
+        <input type="email" id="authEmail" value="abonapascal07@gmail.com" placeholder="founder@yourstore.com" />
+        <button id="sendCodeBtn" class="btn-primary">Continue with Email (Send 6-Digit Code)</button>
+        <button id="directTestBtn" class="btn-copy" style="margin-top: 10px;">Direct Gmail Test Mode (Bypass OTP)</button>
       </div>
 
       <div id="stepOtp" style="display: none;">
         <label for="otpCode">Enter 6-Digit Code sent to <strong id="sentToEmail"></strong></label>
         <input type="text" id="otpCode" class="otp-input" maxlength="6" inputmode="numeric" placeholder="000000" />
-        <button id="verifyCodeBtn" class="btn-primary" onclick="verifyOtpCode()">Verify Code & Start 3-Day Trial</button>
-        <button class="link-btn" onclick="resetToEmailStep()">Use a different email address</button>
+        <button id="verifyCodeBtn" class="btn-primary">Verify Code & Start 3-Day Trial</button>
+        <button id="resetStepBtn" class="link-btn">Use a different email address</button>
       </div>
 
       <div id="authMessage" class="auth-msg"></div>
@@ -282,35 +282,41 @@
   </div>
 
   <div id="appView" style="display: none; flex-direction: column; min-height: 100vh;">
-    <div id="trialBanner" class="trial-banner" style="display: none;">
-      <div id="trialText" class="trial-info">Checking your subscription status...</div>
-      <button id="upgradeBtn" class="btn-upgrade" onclick="openPaddleCheckout()">Activate Card / Pro ($299/mo)</button>
+    <div id="trialBanner" class="trial-banner" style="display: flex;">
+      <div id="trialText" class="trial-info">3-Day Free Trial Active — Gmail SMTP Connected</div>
+      <button id="upgradeBtn" class="btn-upgrade">Activate Card / Pro ($299/mo)</button>
     </div>
 
     <header>
       <div class="brand">ABONAVA <span>AI</span></div>
       <div class="user-controls">
-        <span id="userEmail" class="user-email">Loading...</span>
-        <button class="btn-logout" onclick="logout()">Sign Out</button>
+        <span id="userEmail" class="user-email">abonapascal07@gmail.com</span>
+        <button id="logoutBtn" class="btn-logout">Sign Out</button>
       </div>
     </header>
 
     <main>
       <div class="inbox-card">
         <div>
-          <span id="inboxBadge" class="inbox-status-badge">Auto-Reply Standby</span>
-          <div style="font-weight: 700; font-size: 1rem;">Connect Store Support Email</div>
-          <div id="inboxDesc" style="font-size: 0.85rem; color: var(--muted);">Link your store email (Gmail / Outlook / Support) to enable automatic AI customer replies.</div>
+          <span id="inboxBadge" class="inbox-status-badge">Gmail SMTP Ready</span>
+          <div style="font-weight: 700; font-size: 1rem;">Connected Store Support Email</div>
+          <div id="inboxDesc" style="font-size: 0.85rem; color: var(--muted);">Sending replies directly via Render Gmail SMTP (abonapascal07@gmail.com).</div>
         </div>
         <div class="inbox-controls">
-          <input type="email" id="supportInboxEmail" placeholder="support@yourstore.com" />
-          <button id="connectInboxBtn" class="btn-connect" onclick="connectStoreInbox()">Connect Email</button>
+          <input type="email" id="supportInboxEmail" value="abonapascal07@gmail.com" />
+          <button id="connectInboxBtn" class="btn-connect">Save Email</button>
         </div>
       </div>
 
       <div class="grid">
         <div class="card">
           <h2>1. Customer Inquiry & Store Settings</h2>
+
+          <label for="customerEmailInput">Customer Email (Recipient) *</label>
+          <input type="email" id="customerEmailInput" placeholder="customer@example.com" />
+
+          <label for="emailSubjectInput">Email Subject</label>
+          <input type="text" id="emailSubjectInput" value="Re: Your Order & Support Inquiry" />
 
           <label for="storeName">Store Name</label>
           <input type="text" id="storeName" placeholder="e.g., LuxeGlow Cosmetics" />
@@ -342,13 +348,16 @@
           <label for="customerMessage">Customer Message *</label>
           <textarea id="customerMessage" placeholder="Paste the customer's email, DM, or support ticket here..."></textarea>
 
-          <button id="generateBtn" class="btn-primary" onclick="generateReply()">Generate AI Reply</button>
+          <button id="generateBtn" class="btn-primary">Generate AI Reply</button>
         </div>
 
         <div class="card">
           <h2>2. Ready-to-Send AI Response</h2>
-          <div id="replyOutput" class="reply-box">Your generated customer response will appear here...</div>
-          <button id="copyBtn" class="btn-copy" onclick="copyReply()">Copy Response</button>
+          <label for="replyOutput">Edit or review response before sending:</label>
+          <textarea id="replyOutput" style="min-height: 250px;" placeholder="Your generated customer response will appear here..."></textarea>
+          <button id="sendEmailBtn" class="btn-send-email">Send Real Email via Gmail Now</button>
+          <button id="copyBtn" class="btn-copy">Copy Response</button>
+          <div id="sendStatusMsg" style="margin-top: 10px; font-size: 0.88rem; text-align: center;"></div>
         </div>
       </div>
     </main>
@@ -359,8 +368,8 @@
       <h3 id="paywallTitle">Start Your 3-Day Free Trial</h3>
       <p id="paywallDesc">Add your card to activate <strong>ABONAVA AI Pro</strong> ($299/mo after your 3-day free trial) and unlock automated customer email responses.</p>
       <div class="price-tag">$299 <span>/ month</span></div>
-      <button class="btn-primary" onclick="openPaddleCheckout()">Continue with Card (Paddle)</button>
-      <button class="btn-logout" style="margin-top: 12px; width: 100%;" onclick="closePaywall()">Explore Workspace First</button>
+      <button id="paddleCheckoutBtn" class="btn-primary">Continue with Card (Paddle)</button>
+      <button id="closePaywallBtn" class="btn-logout" style="margin-top: 12px; width: 100%;">Explore Workspace First</button>
     </div>
   </div>
 
@@ -382,6 +391,7 @@
     let pendingEmail = '';
     let currentSession = null;
     let currentUser = null;
+    let isTestMode = false;
 
     try {
       if (window.Paddle && PADDLE_CLIENT_TOKEN) {
@@ -400,6 +410,24 @@
       console.error('Paddle init error:', e);
     }
 
+    function openPaddleCheckout() {
+      if (!window.Paddle) {
+        alert('Paddle SDK still loading. Please try again in a second.');
+        return;
+      }
+      const emailToUse = (currentUser && currentUser.email) || document.getElementById('authEmail').value.trim() || 'abonapascal07@gmail.com';
+      const userIdToUse = (currentUser && currentUser.id) || 'test-admin-user';
+      Paddle.Checkout.open({
+        items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
+        customer: { email: emailToUse },
+        customData: { user_id: userIdToUse }
+      });
+    }
+
+    function closePaywall() {
+      document.getElementById('paywallModal').style.display = 'none';
+    }
+
     async function sendOtpCode() {
       const emailInput = document.getElementById('authEmail');
       const msg = document.getElementById('authMessage');
@@ -407,16 +435,12 @@
       const email = emailInput ? emailInput.value.trim() : '';
 
       msg.style.color = '#9ca3af';
-      msg.textContent = 'Checking email & sending code...';
-
-      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-        msg.style.color = '#ef4444';
-        msg.textContent = 'Supabase SDK blocked or loading. Check your network and refresh.';
-        return;
-      }
+      msg.textContent = 'Sending 6-digit verification code...';
 
       if (!supabaseClient) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        msg.style.color = '#ef4444';
+        msg.textContent = 'Supabase SDK blocked. Use Direct Gmail Test Mode below.';
+        return;
       }
 
       if (!email || !email.includes('@')) {
@@ -436,7 +460,7 @@
 
         if (error) {
           msg.style.color = '#ef4444';
-          msg.textContent = error.message;
+          msg.textContent = error.message + ' (Tip: Click Direct Gmail Test Mode below)';
           return;
         }
 
@@ -448,7 +472,7 @@
         msg.textContent = '6-digit code sent! Check your inbox and spam folder.';
       } catch (err) {
         msg.style.color = '#ef4444';
-        msg.textContent = 'Error: ' + (err.message || 'Network error while sending code.');
+        msg.textContent = 'Error: ' + (err.message || 'Network error.');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Continue with Email (Send 6-Digit Code)';
@@ -468,8 +492,6 @@
 
       btn.disabled = true;
       btn.textContent = 'Verifying...';
-      msg.style.color = '#9ca3af';
-      msg.textContent = 'Verifying your 6-digit code...';
 
       try {
         const { data, error } = await supabaseClient.auth.verifyOtp({
@@ -496,41 +518,30 @@
       }
     }
 
-    function resetToEmailStep() {
-      document.getElementById('stepOtp').style.display = 'none';
-      document.getElementById('stepEmail').style.display = 'block';
-      document.getElementById('otpCode').value = '';
-      document.getElementById('authMessage').textContent = '';
+    function enterDirectTestMode() {
+      const email = document.getElementById('authEmail').value.trim() || 'abonapascal07@gmail.com';
+      isTestMode = true;
+      currentUser = { id: 'admin-test', email };
+      document.getElementById('authView').style.display = 'none';
+      document.getElementById('appView').style.display = 'flex';
+      document.getElementById('userEmail').textContent = email;
+      document.getElementById('supportInboxEmail').value = email;
+      document.getElementById('trialText').innerHTML = '<strong>Direct Gmail Test Mode</strong> — Ready to generate & send real emails.';
     }
 
     async function showWorkspace(session, isFreshLogin = false) {
+      isTestMode = false;
       currentSession = session;
       currentUser = session.user;
       document.getElementById('authView').style.display = 'none';
       document.getElementById('appView').style.display = 'flex';
       document.getElementById('userEmail').textContent = currentUser.email;
       document.getElementById('supportInboxEmail').value = currentUser.email;
-
-      loadSavedInbox();
       await checkSubscriptionStatus(isFreshLogin);
     }
 
-    async function initApp() {
-      document.getElementById('authView').style.display = 'flex';
-      document.getElementById('appView').style.display = 'none';
-      if (!supabaseClient) return;
-
-      try {
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session) {
-          await showWorkspace(session, false);
-        }
-      } catch (e) {
-        console.error('Session check failed:', e);
-      }
-    }
-
     async function checkSubscriptionStatus(promptCardOnFirstLogin = false) {
+      if (!currentSession) return;
       try {
         const res = await fetch('/api/subscription-status', {
           headers: { 'Authorization': `Bearer ${currentSession.access_token}` }
@@ -548,21 +559,4 @@
           trialText.innerHTML = '<strong>ABONAVA AI Pro Active</strong> — Automated AI email replies enabled.';
           upgradeBtn.style.display = 'none';
           closePaywall();
-        } else if (data.status === 'trialing' && data.hasAccess) {
-          banner.className = 'trial-banner';
-          const dayLabel = data.daysLeft === 1 ? '1 day' : `${data.daysLeft} days`;
-          trialText.innerHTML = `3-Day Free Trial: <strong>${dayLabel} remaining</strong>. Add your card to keep auto-replies active.`;
-          upgradeBtn.style.display = 'inline-block';
-
-          if (promptCardOnFirstLogin) {
-            openPaddleCheckout();
-          }
-        } else {
-          banner.className = 'trial-banner expired';
-          trialText.innerHTML = '<strong>Your 3-day free trial has ended.</strong> Add your card to continue.';
-          upgradeBtn.style.display = 'inline-block';
-          document.getElementById('paywallTitle').textContent = 'Your 3-Day Free Trial Has Ended';
-          document.getElementById('paywallModal').style.display = 'flex';
-        }
-      } catch (err) {
-        console.error('Error checking subscription:', err
+        } else if (

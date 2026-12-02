@@ -322,4 +322,6 @@ app.get(['/app', '/app.html'], (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`ABONAVA AI server running on port ${PORT}`);
-}); we
+}); app.listen(PORT, () => {
+  console.log(`ABONAVA AI server running on port ${PORT}`);
+});

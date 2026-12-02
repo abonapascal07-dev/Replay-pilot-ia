@@ -39,31 +39,30 @@
     }
     .auth-brand { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 6px; }
     .auth-brand span { color: var(--primary); }
-    .auth-sub { text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 22px; }
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #0b0f19;
-      padding: 4px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      margin-bottom: 18px;
+    .auth-sub { text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 22px; line-height: 1.4; }
+    .otp-input {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 8px;
     }
-    .auth-tab {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 8px;
-      border-radius: 6px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .auth-tab.active { background: var(--primary); color: #fff; }
     .auth-msg {
-      margin-top: 12px;
+      margin-top: 14px;
       font-size: 0.85rem;
       text-align: center;
       min-height: 20px;
+      line-height: 1.4;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-top: 12px;
+      width: 100%;
+      text-align: center;
+      text-decoration: underline;
     }
 
     .trial-banner {
@@ -116,10 +115,60 @@
     main {
       max-width: 960px;
       width: 100%;
-      margin: 28px auto;
+      margin: 24px auto;
       padding: 0 16px;
       flex: 1;
     }
+    .inbox-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .inbox-status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+      margin-bottom: 4px;
+    }
+    .inbox-status-badge.connected {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+    }
+    .inbox-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      flex: 1;
+      min-width: 260px;
+      justify-content: flex-end;
+    }
+    .inbox-controls input {
+      max-width: 260px;
+      margin: 0;
+    }
+    .btn-connect {
+      background: var(--accent);
+      color: #06281e;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
     .card {
@@ -210,31 +259,34 @@
 </head>
 <body>
 
+  <!-- ÉCRAN 1 : CONNEXION PAR EMAIL + CODE À 6 CHIFFRES -->
   <div id="authView" class="auth-wrapper" style="display: flex;">
     <div class="auth-card">
       <div class="auth-brand">ABONAVA <span>AI</span></div>
-      <div class="auth-sub">Start your 3-day free trial. No credit card required.</div>
+      <div class="auth-sub">Sign in with your store email to receive a 6-digit verification code and start your 3-day free trial.</div>
 
-      <div class="auth-tabs">
-        <button id="tabSignup" class="auth-tab active" onclick="switchAuthMode('signup')">Create Account</button>
-        <button id="tabLogin" class="auth-tab" onclick="switchAuthMode('login')">Sign In</button>
+      <div id="stepEmail">
+        <label for="authEmail">Store / Work Email</label>
+        <input type="email" id="authEmail" placeholder="founder@yourstore.com" />
+        <button id="sendCodeBtn" class="btn-primary" onclick="sendOtpCode()">Continue with Email (Send 6-Digit Code)</button>
       </div>
 
-      <label for="authEmail">Work Email</label>
-      <input type="email" id="authEmail" placeholder="you@yourstore.com" />
+      <div id="stepOtp" style="display: none;">
+        <label for="otpCode">Enter 6-Digit Code sent to <strong id="sentToEmail"></strong></label>
+        <input type="text" id="otpCode" class="otp-input" maxlength="6" inputmode="numeric" placeholder="000000" />
+        <button id="verifyCodeBtn" class="btn-primary" onclick="verifyOtpCode()">Verify Code & Start 3-Day Trial</button>
+        <button class="link-btn" onclick="resetToEmailStep()">Use a different email address</button>
+      </div>
 
-      <label for="authPassword">Password (min. 6 characters)</label>
-      <input type="password" id="authPassword" placeholder="••••••••" />
-
-      <button id="authSubmitBtn" class="btn-primary" onclick="handleAuth()">Start 3-Day Free Trial</button>
       <div id="authMessage" class="auth-msg"></div>
     </div>
   </div>
 
+  <!-- ÉCRAN 2 : ESPACE DE TRAVAIL + CONNEXION BOÎTE MAIL -->
   <div id="appView" style="display: none; flex-direction: column; min-height: 100vh;">
     <div id="trialBanner" class="trial-banner" style="display: none;">
       <div id="trialText" class="trial-info">Checking your subscription status...</div>
-      <button id="upgradeBtn" class="btn-upgrade" onclick="openPaddleCheckout()">Upgrade to Pro ($299/mo)</button>
+      <button id="upgradeBtn" class="btn-upgrade" onclick="openPaddleCheckout()">Activate Card / Pro ($299/mo)</button>
     </div>
 
     <header>
@@ -246,6 +298,19 @@
     </header>
 
     <main>
+      <!-- BARRE DE CONNEXION BOÎTE EMAIL POUR RÉPONSE AUTOMATIQUE -->
+      <div class="inbox-card">
+        <div>
+          <span id="inboxBadge" class="inbox-status-badge">Auto-Reply Standby</span>
+          <div style="font-weight: 700; font-size: 1rem;">Connect Store Support Email</div>
+          <div id="inboxDesc" style="font-size: 0.85rem; color: var(--muted);">Link your store email (Gmail / Outlook / Support) to enable automatic AI customer replies.</div>
+        </div>
+        <div class="inbox-controls">
+          <input type="email" id="supportInboxEmail" placeholder="support@yourstore.com" />
+          <button id="connectInboxBtn" class="btn-connect" onclick="connectStoreInbox()">Connect Email</button>
+        </div>
+      </div>
+
       <div class="grid">
         <div class="card">
           <h2>1. Customer Inquiry & Store Settings</h2>
@@ -292,13 +357,14 @@
     </main>
   </div>
 
+  <!-- FENÊTRE DE PAIEMENT / ESSAI 3 JOURS PADDLE -->
   <div id="paywallModal" class="paywall-overlay">
     <div class="paywall-card">
-      <h3>Your 3-Day Free Trial Has Ended</h3>
-      <p>Upgrade to <strong>ABONAVA AI Pro</strong> to unlock unlimited AI customer responses, faster support workflows, and higher store conversions.</p>
+      <h3 id="paywallTitle">Start Your 3-Day Free Trial</h3>
+      <p id="paywallDesc">Add your card to activate <strong>ABONAVA AI Pro</strong> ($299/mo after your 3-day free trial) and unlock automated customer email responses.</p>
       <div class="price-tag">$299 <span>/ month</span></div>
-      <button class="btn-primary" onclick="openPaddleCheckout()">Subscribe Now with Paddle</button>
-      <button class="btn-logout" style="margin-top: 12px; width: 100%;" onclick="closePaywall()">Close</button>
+      <button class="btn-primary" onclick="openPaddleCheckout()">Continue with Card (Paddle)</button>
+      <button class="btn-logout" style="margin-top: 12px; width: 100%;" onclick="closePaywall()">Explore Workspace First</button>
     </div>
   </div>
 
@@ -317,7 +383,7 @@
       console.error('Supabase init error:', e);
     }
 
-    let authMode = 'signup';
+    let pendingEmail = '';
     let currentSession = null;
     let currentUser = null;
 
@@ -328,8 +394,8 @@
           eventCallback: function(data) {
             if (data.name === 'checkout.completed') {
               closePaywall();
-              alert('Thank you! Your subscription is activating. Refreshing your workspace...');
-              setTimeout(() => checkSubscriptionStatus(), 2500);
+              alert('Card verified! Your 3-day free trial & ABONAVA AI Pro subscription are active.');
+              setTimeout(() => checkSubscriptionStatus(false), 2000);
             }
           }
         });
@@ -338,71 +404,109 @@
       console.error('Paddle init error:', e);
     }
 
-    function switchAuthMode(mode) {
-      authMode = mode;
-      document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
-      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
-      document.getElementById('authSubmitBtn').textContent = mode === 'signup' ? 'Start 3-Day Free Trial' : 'Sign In to Workspace';
-      document.getElementById('authMessage').textContent = '';
-    }
-
-    async function handleAuth() {
+    async function sendOtpCode() {
       const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value.trim();
       const msg = document.getElementById('authMessage');
-      const btn = document.getElementById('authSubmitBtn');
+      const btn = document.getElementById('sendCodeBtn');
 
       if (!supabaseClient) {
         msg.style.color = '#ef4444';
-        msg.textContent = 'Auth service failed to load. Check your connection and refresh.';
+        msg.textContent = 'Auth service failed to load. Please refresh the page.';
         return;
       }
 
-      if (!email || password.length < 6) {
+      if (!email || !email.includes('@')) {
         msg.style.color = '#ef4444';
-        msg.textContent = 'Enter a valid email and a password of at least 6 characters.';
+        msg.textContent = 'Please enter a valid email address.';
         return;
       }
 
       btn.disabled = true;
       msg.style.color = '#9ca3af';
-      msg.textContent = authMode === 'signup' ? 'Creating your account...' : 'Signing in...';
+      msg.textContent = 'Sending 6-digit verification code to your email...';
 
       try {
-        let result;
-        if (authMode === 'signup') {
-          result = await supabaseClient.auth.signUp({ email, password });
-        } else {
-          result = await supabaseClient.auth.signInWithPassword({ email, password });
-        }
+        const { error } = await supabaseClient.auth.signInWithOtp({
+          email,
+          options: { shouldCreateUser: true }
+        });
 
-        if (result.error) {
+        if (error) {
           msg.style.color = '#ef4444';
-          msg.textContent = result.error.message;
+          msg.textContent = error.message;
           return;
         }
 
-        if (result.data.session) {
-          await showWorkspace(result.data.session);
-        } else {
-          msg.style.color = '#10b981';
-          msg.textContent = 'Account created! Check your email to confirm, or sign in now.';
-        }
+        pendingEmail = email;
+        document.getElementById('sentToEmail').textContent = email;
+        document.getElementById('stepEmail').style.display = 'none';
+        document.getElementById('stepOtp').style.display = 'block';
+        msg.style.color = '#10b981';
+        msg.textContent = 'Code sent! Check your inbox (and spam folder) and enter the 6 digits below.';
       } catch (err) {
         msg.style.color = '#ef4444';
-        msg.textContent = 'Connection error. Please try again.';
+        msg.textContent = 'Network error while sending code. Please try again.';
       } finally {
         btn.disabled = false;
       }
     }
 
-    async function showWorkspace(session) {
+    async function verifyOtpCode() {
+      const token = document.getElementById('otpCode').value.trim();
+      const msg = document.getElementById('authMessage');
+      const btn = document.getElementById('verifyCodeBtn');
+
+      if (!token || token.length < 6) {
+        msg.style.color = '#ef4444';
+        msg.textContent = 'Please enter the 6-digit code from your email.';
+        return;
+      }
+
+      btn.disabled = true;
+      msg.style.color = '#9ca3af';
+      msg.textContent = 'Verifying your 6-digit code...';
+
+      try {
+        const { data, error } = await supabaseClient.auth.verifyOtp({
+          email: pendingEmail,
+          token,
+          type: 'email'
+        });
+
+        if (error) {
+          msg.style.color = '#ef4444';
+          msg.textContent = error.message;
+          return;
+        }
+
+        if (data && data.session) {
+          await showWorkspace(data.session, true);
+        }
+      } catch (err) {
+        msg.style.color = '#ef4444';
+        msg.textContent = 'Verification failed. Please try again.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function resetToEmailStep() {
+      document.getElementById('stepOtp').style.display = 'none';
+      document.getElementById('stepEmail').style.display = 'block';
+      document.getElementById('otpCode').value = '';
+      document.getElementById('authMessage').textContent = '';
+    }
+
+    async function showWorkspace(session, isFreshLogin = false) {
       currentSession = session;
       currentUser = session.user;
       document.getElementById('authView').style.display = 'none';
       document.getElementById('appView').style.display = 'flex';
       document.getElementById('userEmail').textContent = currentUser.email;
-      await checkSubscriptionStatus();
+      document.getElementById('supportInboxEmail').value = currentUser.email;
+
+      loadSavedInbox();
+      await checkSubscriptionStatus(isFreshLogin);
     }
 
     async function initApp() {
@@ -413,14 +517,14 @@
       try {
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (session) {
-          await showWorkspace(session);
+          await showWorkspace(session, false);
         }
       } catch (e) {
         console.error('Session check failed:', e);
       }
     }
 
-    async function checkSubscriptionStatus() {
+    async function checkSubscriptionStatus(promptCardOnFirstLogin = false) {
       try {
         const res = await fetch('/api/subscription-status', {
           headers: { 'Authorization': `Bearer ${currentSession.access_token}` }
@@ -435,18 +539,23 @@
 
         if (data.status === 'active') {
           banner.className = 'trial-banner active-pro';
-          trialText.innerHTML = '<strong>ABONAVA AI Pro Active</strong> — Unlimited AI customer replies enabled.';
+          trialText.innerHTML = '<strong>ABONAVA AI Pro Active</strong> — Automated AI email replies enabled.';
           upgradeBtn.style.display = 'none';
           closePaywall();
         } else if (data.status === 'trialing' && data.hasAccess) {
           banner.className = 'trial-banner';
           const dayLabel = data.daysLeft === 1 ? '1 day' : `${data.daysLeft} days`;
-          trialText.innerHTML = `Free Trial Active: <strong>${dayLabel} remaining</strong>. Upgrade anytime to keep uninterrupted access.`;
+          trialText.innerHTML = `3-Day Free Trial: <strong>${dayLabel} remaining</strong>. Add your card to keep auto-replies active.`;
           upgradeBtn.style.display = 'inline-block';
+
+          if (promptCardOnFirstLogin) {
+            openPaddleCheckout();
+          }
         } else {
           banner.className = 'trial-banner expired';
-          trialText.innerHTML = '<strong>Your 3-day free trial has expired.</strong> Subscribe to continue generating replies.';
+          trialText.innerHTML = '<strong>Your 3-day free trial has ended.</strong> Add your card to continue.';
           upgradeBtn.style.display = 'inline-block';
+          document.getElementById('paywallTitle').textContent = 'Your 3-Day Free Trial Has Ended';
           document.getElementById('paywallModal').style.display = 'flex';
         }
       } catch (err) {
@@ -456,91 +565,8 @@
 
     function openPaddleCheckout() {
       if (!window.Paddle || !PADDLE_PRICE_ID) {
-        alert('Paddle checkout is initializing. Please try again in a second.');
+        alert('Paddle checkout is loading. Please try again in a second.');
         return;
       }
 
-      Paddle.Checkout.open({
-        items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
-        customer: { email: currentUser.email },
-        customData: { user_id: currentUser.id }
-      });
-    }
-
-    function closePaywall() {
-      document.getElementById('paywallModal').style.display = 'none';
-    }
-
-    async function generateReply() {
-      const customerMessage = document.getElementById('customerMessage').value.trim();
-      if (!customerMessage) {
-        alert('Please paste a customer message first.');
-        return;
-      }
-
-      const btn = document.getElementById('generateBtn');
-      const output = document.getElementById('replyOutput');
-
-      btn.disabled = true;
-      btn.textContent = 'Generating reply...';
-      output.textContent = 'Analyzing customer message and crafting your reply...';
-
-      try {
-        const res = await fetch('/api/generate-reply', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${currentSession.access_token}`
-          },
-          body: JSON.stringify({
-            customerMessage,
-            storeName: document.getElementById('storeName').value.trim(),
-            tone: document.getElementById('tone').value,
-            language: document.getElementById('language').value,
-            policyContext: document.getElementById('policyContext').value.trim()
-          })
-        });
-
-        const data = await res.json();
-
-        if (res.status === 402 || data.code === 'TRIAL_EXPIRED') {
-          output.textContent = data.error;
-          document.getElementById('paywallModal').style.display = 'flex';
-          return;
-        }
-
-        if (!res.ok) {
-          output.textContent = data.error || 'An error occurred while generating the reply.';
-          return;
-        }
-
-        output.textContent = data.reply;
-      } catch (err) {
-        output.textContent = 'Network error. Please try again.';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Generate AI Reply';
-      }
-    }
-
-    function copyReply() {
-      const text = document.getElementById('replyOutput').textContent;
-      if (!text || text.startsWith('Your generated')) return;
-      navigator.clipboard.writeText(text);
-      const copyBtn = document.getElementById('copyBtn');
-      copyBtn.textContent = 'Copied to Clipboard!';
-      setTimeout(() => { copyBtn.textContent = 'Copy Response'; }, 2000);
-    }
-
-    async function logout() {
-      if (supabaseClient) {
-        await supabaseClient.auth.signOut();
-      }
-      document.getElementById('appView').style.display = 'none';
-      document.getElementById('authView').style.display = 'flex';
-    }
-
-    initApp();
-  </script>
-</body>
-</html>
+  

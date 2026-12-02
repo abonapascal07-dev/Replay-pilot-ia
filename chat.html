@@ -145,7 +145,10 @@ form.addEventListener("submit", async (event) => {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${session.access_token}`
       },
-      body: JSON.stringify({ history: nextHistory })
+      body: JSON.stringify({
+  message: text,
+  history: nextHistory
+})
     });
 
     const data = await response.json();

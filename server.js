@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -47,7 +46,7 @@ function sendPage(res, names) {
 }
 
 app.get(["/", "/landing.html", "/index.html"], (req, res) => {
-  sendPage(res, ["landing.html", "index.html"]);
+  sendPage(res, ["index.html", "landing.html"]);
 });
 
 app.get(["/app", "/app.html"], (req, res) => {
@@ -99,7 +98,7 @@ try {
   );
 }
 
-const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const GEMINI_MODEL = "gemini-2.5-flash";
 
 // ==========================================
 // 5. GENERATION DE QUIZ
@@ -179,6 +178,8 @@ app.post(["/api/chat", "/api/reply"], async (req, res) => {
       message,
       prompt: userPrompt,
       context,
+      businessName,
+      businessType,
       history
     } = req.body;
 
@@ -190,16 +191,22 @@ app.post(["/api/chat", "/api/reply"], async (req, res) => {
       });
     }
 
+    const businessInfo = [
+      context,
+      businessName ? `Business name: ${businessName}` : "",
+      businessType ? `Business type: ${businessType}` : ""
+    ].filter(Boolean).join(" | ");
+
     const conversationHistory = Array.isArray(history)
       ? history.slice(-20).map(item => {
           const role = item.role || "user";
-          const text = item.parts?.map(part => part.text || "").join(" ") || "";
+          const text = item.content || item.parts?.map(part => part.text || "").join(" ") || "";
           return `${role}: ${text}`;
         }).join("\n")
       : "";
 
     const fullPrompt = `
-${context ? "Business context: " + context : ""}
+${businessInfo ? "Business context: " + businessInfo : ""}
 
 ${conversationHistory ? "Conversation history:\n" + conversationHistory : ""}
 
@@ -329,4 +336,4 @@ app.listen(PORT, "0.0.0.0", () => {
     `ABONAVA AI serveur démarré avec succès sur le port ${PORT}`
   );
 });
-      
+        

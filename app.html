@@ -22,7 +22,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* ÉCRAN CONNEXION / INSCRIPTION INTÉGRÉ */
     .auth-wrapper {
       flex: 1;
       display: flex;
@@ -67,7 +66,6 @@
       min-height: 20px;
     }
 
-    /* BANNIÈRE ESSAI GRATUIT / ABONNEMENT */
     .trial-banner {
       background: linear-gradient(90deg, #1e3a8a, #1d4ed8);
       padding: 12px 20px;
@@ -92,7 +90,6 @@
       cursor: pointer;
     }
 
-    /* HEADER */
     header {
       padding: 16px 24px;
       border-bottom: 1px solid var(--border);
@@ -116,7 +113,6 @@
     }
     .btn-logout:hover { color: #fff; border-color: #4b5563; }
 
-    /* WORKSPACE */
     main {
       max-width: 960px;
       width: 100%;
@@ -187,7 +183,6 @@
       width: 100%;
     }
 
-    /* PAYWALL MODAL */
     .paywall-overlay {
       position: fixed;
       inset: 0;
@@ -213,342 +208,3 @@
     .price-tag span { font-size: 0.95rem; font-weight: 400; color: var(--muted); }
   </style>
 </head>
-<body>
-
-  <!-- 1. VUE CONNEXION / INSCRIPTION (AFFICHÉE SI NON CONNECTÉ) -->
-  <div id="authView" class="auth-wrapper" style="display: none;">
-    <div class="auth-card">
-      <div class="auth-brand">ABONAVA <span>AI</span></div>
-      <div class="auth-sub">Start your 3-day free trial. No credit card required.</div>
-
-      <div class="auth-tabs">
-        <button id="tabSignup" class="auth-tab active" onclick="switchAuthMode('signup')">Create Account</button>
-        <button id="tabLogin" class="auth-tab" onclick="switchAuthMode('login')">Sign In</button>
-      </div>
-
-      <label for="authEmail">Work Email</label>
-      <input type="email" id="authEmail" placeholder="you@yourstore.com" />
-
-      <label for="authPassword">Password (min. 6 characters)</label>
-      <input type="password" id="authPassword" placeholder="••••••••" />
-
-      <button id="authSubmitBtn" class="btn-primary" onclick="handleAuth()">Start 3-Day Free Trial</button>
-      <div id="authMessage" class="auth-msg"></div>
-    </div>
-  </div>
-
-  <!-- 2. VUE WORKSPACE (AFFICHÉE QUAND CONNECTÉ) -->
-  <div id="appView" style="display: none; flex-direction: column; min-height: 100vh;">
-    <div id="trialBanner" class="trial-banner" style="display: none;">
-      <div id="trialText" class="trial-info">Checking your subscription status...</div>
-      <button id="upgradeBtn" class="btn-upgrade" onclick="openPaddleCheckout()">Upgrade to Pro ($299/mo)</button>
-    </div>
-
-    <header>
-      <div class="brand">ABONAVA <span>AI</span></div>
-      <div class="user-controls">
-        <span id="userEmail" class="user-email">Loading...</span>
-        <button class="btn-logout" onclick="logout()">Sign Out</button>
-      </div>
-    </header>
-
-    <main>
-      <div class="grid">
-        <div class="card">
-          <h2>1. Customer Inquiry & Store Settings</h2>
-
-          <label for="storeName">Store Name</label>
-          <input type="text" id="storeName" placeholder="e.g., LuxeGlow Cosmetics" />
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <div>
-              <label for="tone">Reply Tone</label>
-              <select id="tone">
-                <option value="Professional, empathetic, and persuasive">Professional & Empathetic</option>
-                <option value="Friendly, warm, and upbeat">Friendly & Warm</option>
-                <option value="Firm, polite, and policy-focused">Polite & Policy-Focused</option>
-                <option value="VIP concierge, apologetic, and retention-oriented">VIP Retention</option>
-              </select>
-            </div>
-            <div>
-              <label for="language">Language</label>
-              <select id="language">
-                <option value="English">English (US/UK)</option>
-                <option value="French">Français</option>
-                <option value="Spanish">Español</option>
-                <option value="German">Deutsch</option>
-              </select>
-            </div>
-          </div>
-
-          <label for="policyContext">Store Policies / Context (Optional)</label>
-          <input type="text" id="policyContext" placeholder="e.g., 30-day returns, shipping takes 3-5 business days" />
-
-          <label for="customerMessage">Customer Message *</label>
-          <textarea id="customerMessage" placeholder="Paste the customer's email, DM, or support ticket here..."></textarea>
-
-          <button id="generateBtn" class="btn-primary" onclick="generateReply()">Generate AI Reply</button>
-        </div>
-
-        <div class="card">
-          <h2>2. Ready-to-Send AI Response</h2>
-          <div id="replyOutput" class="reply-box">Your generated customer response will appear here...</div>
-          <button id="copyBtn" class="btn-copy" onclick="copyReply()">Copy Response</button>
-        </div>
-      </div>
-    </main>
-  </div>
-
-  <!-- PAYWALL MODAL -->
-  <div id="paywallModal" class="paywall-overlay">
-    <div class="paywall-card">
-      <h3>Your 3-Day Free Trial Has Ended</h3>
-      <p>Upgrade to <strong>ABONAVA AI Pro</strong> to unlock unlimited AI customer responses, faster support workflows, and higher store conversions.</p>
-      <div class="price-tag">$299 <span>/ month</span></div>
-      <button class="btn-primary" onclick="openPaddleCheckout()">Subscribe Now with Paddle</button>
-      <button class="btn-logout" style="margin-top: 12px; width: 100%;" onclick="closePaywall()">Close</button>
-    </div>
-  </div>
-
-  <script>
-    // --- CONFIGURATION SUPABASE & PADDLE LIVE ---
-    const SUPABASE_URL = 'https://zsrkyikjyrfxbdkipnhu.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_z17oqYBS5MKJFEaGH8Rf-w_7UHu4dUs';
-    const PADDLE_CLIENT_TOKEN = 'live_cdd6c2541ff4e4f969b8ede5360';
-    const PADDLE_PRICE_ID = 'pri_01m7yspafm8vk7fpyjjr5nv3dg';
-
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    let authMode = 'signup';
-    let currentSession = null;
-    let currentUser = null;
-
-    if (window.Paddle && PADDLE_CLIENT_TOKEN) {
-      Paddle.Initialize({
-        token: PADDLE_CLIENT_TOKEN,
-        eventCallback: function(data) {
-          if (data.name === 'checkout.completed') {
-            closePaywall();
-            alert('Thank you! Your subscription is activating. Refreshing your workspace...');
-            setTimeout(() => checkSubscriptionStatus(), 2500);
-          }
-        }
-      });
-    }
-
-    function switchAuthMode(mode) {
-      authMode = mode;
-      document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
-      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
-      document.getElementById('authSubmitBtn').textContent = mode === 'signup' ? 'Start 3-Day Free Trial' : 'Sign In to Workspace';
-      document.getElementById('authMessage').textContent = '';
-    }
-
-    async function handleAuth() {
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value.trim();
-      const msg = document.getElementById('authMessage');
-      const btn = document.getElementById('authSubmitBtn');
-
-      if (!email || password.length < 6) {
-        msg.style.color = '#ef4444';
-        msg.textContent = 'Enter a valid email and a password of at least 6 characters.';
-        return;
-      }
-
-      btn.disabled = true;
-      msg.style.color = '#9ca3af';
-      msg.textContent = authMode === 'signup' ? 'Creating your account...' : 'Signing in...';
-
-      try {
-        let result;
-        if (authMode === 'signup') {
-          result = await supabaseClient.auth.signUp({ email, password });
-        } else {
-          result = await supabaseClient.auth.signInWithPassword({ email, password });
-        }
-
-        if (result.error) {
-          msg.style.color = '#ef4444';
-          msg.textContent = result.error.message;
-          return;
-        }
-
-        if (result.data.session) {
-          showWorkspace(result.data.session);
-        } else {
-          msg.style.color = '#10b981';
-          msg.textContent = 'Account created! Check your email to confirm, or sign in now.';
-        }
-      } catch (err) {
-        msg.style.color = '#ef4444';
-        msg.textContent = 'Connection error. Please try again.';
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function showWorkspace(session) {
-      currentSession = session;
-      currentUser = session.user;
-      document.getElementById('authView').style.display = 'none';
-      document.getElementById('appView').style.display = 'flex';
-      document.getElementById('userEmail').textContent = currentUser.email;
-      await checkSubscriptionStatus();
-    }
-
-    async function initApp() {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session) {
-        document.getElementById('authView').style.display = 'flex';
-        document.getElementById('appView').style.display = 'none';
-        return;
-      }
-      await showWorkspace(session);
-    }
-
-    async function checkSubscriptionStatus() {
-      try {
-        const res = await fetch('/api/subscription-status', {
-          headers: { 'Authorization': `Bearer ${currentSession.access_token}` }
-        });
-        const data = await res.json();
-
-        const banner = document.getElementById('trialBanner');
-        const trialText = document.getElementById('trialText');
-        const upgradeBtn = document.getElementById('upgradeBtn');
-
-        banner.style.display = 'flex';
-
-        if (data.status === 'active') {
-          banner.className = 'trial-banner active-pro';
-          trialText.innerHTML = '<strong>ABONAVA AI Pro Active</strong> — Unlimited AI customer replies enabled.';
-          upgradeBtn.style.display = 'none';
-          closePaywall();
-        } else if (data.status === 'trialing' && data.hasAccess) {
-          banner.className = 'trial-banner';
-          const dayLabel = data.daysLeft === 1 ? '1 day' : `${data.daysLeft} days`;
-          trialText.innerHTML = `Free Trial Active: <strong>${dayLabel} remaining</strong>. Upgrade anytime to keep uninterrupted access.`;
-          upgradeBtn.style.display = 'inline-block';
-        } else {
-          banner.className = 'trial-banner expired';
-          trialText.innerHTML = '<strong>Your 3-day free trial has expired.</strong> Subscribe to continue generating replies.';
-          upgradeBtn.style.display = 'inline-block';
-          document.getElementById('paywallModal').style.display = 'flex';
-        }
-      } catch (err) {
-        console.error('Error checking subscription:', err);
-      }
-    }
-
-    function openPaddleCheckout() {
-      if (!window.Paddle || !PADDLE_PRICE_ID) {
-        alert('Paddle checkout is initializing. Please try again in a second.');
-        return;
-      }
-
-      Paddle.Checkout.open({
-        items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
-        customer: { email: currentUser.email },
-        customData: { user_id: currentUser.id }
-      });
-    }
-
-    function closePaywall() {
-      document.getElementById('paywallModal').style.display = 'none';
-    }
-
-    async function generateReply() {
-      const customerMessage = document.getElementById('customerMessage').value.trim();
-      if (!customerMessage) {
-        alert('Please paste a customer message first.');
-        return;
-      }
-
-      const btn = document.getElementById('generateBtn');
-      const output = document.getElementById('replyOutput');
-
-      btn.disabled = true;
-      btn.textContent = 'Generating reply...';
-      output.textContent = 'Analyzing customer message and crafting your reply...';
-
-      try {
-        const res = await fetch('/api/generate-reply', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${currentSession.access_token}`
-          },
-          body: JSON.stringify({
-            customerMessage,
-            storeName: document.getElementById('storeName').value.trim(),
-            tone: document.getElementById('tone').value,
-            language: document.getElementById('language').value,
-            policyContext: document.getElementById('policyContext').value.trim()
-          })
-        });
-
-        const data = await res.json();
-
-        if (res.status === 402 || data.code === 'TRIAL_EXPIRED') {
-          output.textContent = data.error;
-          document.getElementById('paywallModal').style.display = 'flex';
-          return;
-        }
-
-        if (!res.ok) {
-          output.textContent = data.error || 'An error occurred while generating the reply.';
-          return;
-        }
-
-        output.textContent = data.reply;
-      } catch (err) {
-        output.textContent = 'Network error. Please try again.';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Generate AI Reply';
-      }
-    }
-
-    function copyReply() {
-      const text = document.getElementById('replyOutput').textContent;
-      if (!text || text.startsWith('Your generated')) return;
-      navigator.clipboard.writeText(text);
-      const copyBtn = document.getElementById('copyBtn');
-      copyBtn.textContent = 'Copied to Clipboard!';
-      setTimeout(() => { copyBtn.textContent = 'Copy Response'; }, 2000);
-    }
-
-    async function logout() {
-      await supabaseClient.auth.signOut();
-      document.getElementById('appView').style.display = 'none';
-      document.getElementById('authView').style.display = 'flex';
-    }
-
-    initApp();
-  </script>
-     </html>
-            
-        btn.textContent = 'Generate AI Reply';
-      }
-    }
-
-    function copyReply() {
-      const text = document.getElementById('replyOutput').textContent;
-      if (!text || text.startsWith('Your generated')) return;
-      navigator.clipboard.writeText(text);
-      const copyBtn = document.getElementById('copyBtn');
-      copyBtn.textContent = 'Copied to Clipboard!';
-      setTimeout(() => { copyBtn.textContent = 'Copy Response'; }, 2000);
-    }
-
-    async function logout() {
-      await supabaseClient.auth.signOut();
-      document.getElementById('appView').style.display = 'none';
-      document.getElementById('authView').style.display = 'flex';
-    }
-
-    initApp();
-  </script>
-</body>
-</html>

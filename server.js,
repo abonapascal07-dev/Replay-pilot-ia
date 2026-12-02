@@ -1,40 +1,39 @@
+
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
-// Envoie la première page trouvée parmi les noms donnés,
-// d'abord dans public/, puis à la racine du dépôt.
+app.use(express.json({ limit: '1mb' }));
+app.use(express.static(PUBLIC_DIR, { index: false }));
+
 function sendPage(res, names) {
   for (const name of names) {
     for (const base of [PUBLIC_DIR, __dirname]) {
       const file = path.join(base, name);
-      if (fs.existsSync(file)) {
-        return res.sendFile(file);
-      }
+      if (fs.existsSync(file)) return res.sendFile(file);
     }
   }
   return res.status(404).send('Page introuvable : ' + names.join(' ou '));
 }
 
-app.use(express.static(PUBLIC_DIR, { index: false }));
-
-// Accueil ABONAVA AI
 app.get(['/', '/landing.html'], (req, res) => {
   sendPage(res, ['landing.html', 'index.html']);
 });
 
-// Application
 app.get(['/app', '/app.html'], (req, res) => {
   sendPage(res, ['app.html', 'chat.html']);
 });
 
 app.get(['/pricing', '/pricing.html'], (req, res) => {
   sendPage(res, ['pricing.html']);
+});
+
+app.get(['/checkout', '/checkout.html'], (req, res) => {
+  sendPage(res, ['checkout.html']);
 });
 
 app.get('/terms.html', (req, res) => {
@@ -49,12 +48,109 @@ app.get('/refund.html', (req, res) => {
   sendPage(res, ['refund.html']);
 });
 
-// Vérification du serveur
+async function askGemini(prompt) {
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY manquante dans Render.');
+  }
+
+  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }]
+      })
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error?.message || 'Erreur Gemini');
+  }
+
+  return data.candidates?.[0]?.content?.parts
+    ?.map(part => part.text || '')
+    .join('') || '';
+}
+
+// Génération du quiz
+app.post(['/api/quiz', '/api/generate-quiz'], async (req, res) => {
+  try {
+    const topic = String(req.body.topic || req.body.subject || 'General knowledge');
+    const count = Math.min(20, Math.max(1, Number(req.body.count || req.body.numberOfQuestions || 5)));
+    const difficulty = String(req.body.difficulty || 'medium');
+
+    const prompt = `
+Create ${count} multiple-choice quiz questions about: ${topic}.
+Difficulty: ${difficulty}.
+Return ONLY valid JSON in this exact format:
+{
+  "questions": [
+    {
+      "question": "Question text",
+      "options": ["A", "B", "C", "D"],
+      "answer": "A",
+      "explanation": "Short explanation"
+    }
+  ]
+}
+The answer must exactly match one of the options.
+`;
+
+    const result = await askGemini(prompt);
+    const cleaned = result.replace(/```json|```/g, '').trim();
+    const quiz = JSON.parse(cleaned);
+
+    if (!Array.isArray(quiz.questions)) {
+      throw new Error('Format de quiz invalide.');
+    }
+
+    res.json({ success: true, ...quiz });
+  } catch (error) {
+    console.error('Quiz error:', error.message);
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+// Chat IA
+app.post('/api/chat', async (req, res) => {
+  try {
+    const history = Array.isArray(req.body.history) ? req.body.history : [];
+    const message = String(req.body.message || '');
+
+    const conversation = history
+      .slice(-12)
+      .map(item => `${item.role || 'user'}: ${item.content || item.text || ''}`)
+      .join('\n');
+
+    const prompt = `
+You are ABONAVA AI, a helpful assistant.
+Conversation:
+${conversation}
+New message:
+${message}
+Give a clear and useful answer.
+`;
+
+    const reply = await askGemini(prompt);
+    res.json({ reply });
+  } catch (error) {
+    console.error('Chat error:', error.message);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 app.get('/health', (req, res) => {
-  res.json({
-    status: 'ok',
-    service: 'ABONAVA AI'
-  });
+  res.json({ status: 'ok', service: 'ABONAVA AI' });
 });
 
 app.listen(PORT, () => {

@@ -220,7 +220,7 @@ app.post('/api/generate-reply', async (req, res) => {
       return res.status(500).json({ error: 'Clé GEMINI_API_KEY manquante sur Render.' });
     }
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    const model = genAI.getGenerativeModel({ model: 'gemini-3.5-flash-lite' });
 
     const prompt = `You are ABONAVA AI, an expert customer support and sales conversion assistant for e-commerce stores.
 Store Name: ${storeName || 'Our Online Store'}

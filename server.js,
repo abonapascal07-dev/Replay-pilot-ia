@@ -1,16 +1,37 @@
+
 const express = require('express');
 const path = require('path');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 10000;
 
-app.use(express.static(__dirname));
+const PUBLIC_DIR = path.join(__dirname, 'public');
 
+// Fichiers du site
+app.use(express.static(PUBLIC_DIR));
+
+// Page d'accueil ABONAVA AI
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(PUBLIC_DIR, 'landing.html'));
+});
+
+// Application
+app.get('/app', (req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'app.html'));
+});
+
+app.get('/app.html', (req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'app.html'));
+});
+
+// Vérification du serveur
+app.get('/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'ABONAVA AI'
+  });
 });
 
 app.listen(PORT, () => {
-  console.log(`Serveur démarré sur le port ${PORT}`);
+  console.log(`ABONAVA AI running on port ${PORT}`);
 });
-

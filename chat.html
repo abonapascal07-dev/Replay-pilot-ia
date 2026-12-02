@@ -7,34 +7,33 @@
 <style>
 :root{--bg:#080b18;--panel:#11182c;--line:#26314b;--text:#f5f7ff;--muted:#9da9c3;--purple:#8b5cf6;--blue:#4f8cff;--green:#22c55e;--red:#ef4444}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+body{margin:0;background:#080b18;color:#f5f7ff;font-family:Arial,sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#0c1121}
-.logo{font-size:21px;font-weight:900}.logo span{color:#9b7bff}
-header a{color:white;text-decoration:none}
-.btn{background:linear-gradient(110deg,var(--purple),var(--blue));border:0;color:white;padding:12px 18px;border-radius:9px;font-weight:bold}
+header{height:68px;border-bottom:1px solid #26314b;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#0c1121}
+.logo{font-size:21px;font-weight:900;color:#ffffff}.logo span{color:#9b7bff}
+header a{color:#ffffff;text-decoration:none}
+.btn{background:linear-gradient(110deg,#8b5cf6,#4f8cff);border:0;color:#ffffff;padding:12px 18px;border-radius:9px;font-weight:bold}
 .btn:disabled{opacity:.6;cursor:not-allowed}
-.secondary{background:#202943;border:1px solid var(--line)}
+.secondary{background:#202943;border:1px solid #26314b;color:#ffffff}
 .layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 68px)}
-aside{background:#0d1426;border-right:1px solid var(--line);padding:22px}
-aside h3{font-size:12px;color:var(--muted);letter-spacing:1px}
-.menu{padding:12px;border-radius:9px;margin:8px 0;color:#dce3f6;background:#151f36;cursor:pointer;border:1px solid transparent;transition:.2s}
-.menu:hover,.menu.active{border-color:var(--purple);background:#1c2846;color:white}
+aside{background:#0d1426;border-right:1px solid #26314b;padding:22px}
+aside h3{font-size:12px;color:#9da9c3;letter-spacing:1px}
+.menu{padding:12px;border-radius:9px;margin:8px 0;color:#dce3f6;background:#151f36;cursor:pointer;border:1px solid transparent}
+.menu.active{border-color:#8b5cf6;background:#1c2846;color:#ffffff}
 .mobile-tabs{display:none;gap:8px;margin-bottom:16px}
 .mobile-tabs button{flex:1}
 .main{padding:30px;max-width:1000px;width:100%;margin:auto}
-h1{font-size:30px;margin:0 0 8px}
-.muted{color:var(--muted)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;margin:18px 0}
-input,textarea,select{width:100%;background:#0b1223;border:1px solid var(--line);border-radius:9px;padding:13px;color:white;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--purple)}
+h1{font-size:28px;margin:0 0 8px}
+.muted{color:#9da9c3}
+.panel{background:#11182c;border:1px solid #26314b;border-radius:15px;padding:20px;margin:18px 0}
+input,textarea,select{width:100%;background:#0b1223;border:1px solid #26314b;border-radius:9px;padding:13px;color:#ffffff;outline:none}
 label{display:block;margin:14px 0 7px;font-size:13px;color:#cbd4e9}
-.auth{max-width:440px;margin:65px auto;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:17px}
+.auth{max-width:440px;margin:40px auto;padding:28px;background:#11182c;border:1px solid #26314b;border-radius:17px}
 .auth h1{font-size:26px}
 .auth button{width:100%;margin-top:15px}
 .hidden{display:none!important}
-.chat{height:48vh;min-height:300px;overflow:auto;display:flex;flex-direction:column;gap:13px;padding:10px 0}
+.chat{height:45vh;min-height:280px;overflow:auto;display:flex;flex-direction:column;gap:13px;padding:10px 0}
 .bubble{padding:13px 15px;border-radius:12px;max-width:85%;white-space:pre-wrap;line-height:1.5}
 .user{align-self:flex-end;background:#40316e}
 .assistant{align-self:flex-start;background:#202b45}
@@ -44,15 +43,14 @@ label{display:block;margin:14px 0 7px;font-size:13px;color:#cbd4e9}
 .status{font-size:12px;color:#9da9c3;margin-top:12px}
 #message{margin-top:12px;font-size:13px;color:#ffb4b4}
 .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.quiz-card{background:#0b1223;border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.quiz-card{background:#0b1223;border:1px solid #26314b;border-radius:12px;padding:16px;margin-top:16px}
 .quiz-q{font-weight:bold;margin-bottom:12px;font-size:16px}
 .quiz-options{display:grid;gap:8px}
-.quiz-opt{text-align:left;background:#151f36;border:1px solid var(--line);color:var(--text);padding:11px 14px;border-radius:9px;transition:.15s}
-.quiz-opt:hover:not(:disabled){border-color:var(--purple);background:#1d2a49}
-.quiz-opt.correct{background:rgba(34,197,94,.2);border-color:var(--green);color:#bbf7d0}
-.quiz-opt.wrong{background:rgba(239,68,68,.2);border-color:var(--red);color:#fecaca}
+.quiz-opt{text-align:left;background:#151f36;border:1px solid #26314b;color:#f5f7ff;padding:11px 14px;border-radius:9px}
+.quiz-opt.correct{background:rgba(34,197,94,.25);border-color:#22c55e;color:#bbf7d0}
+.quiz-opt.wrong{background:rgba(239,68,68,.25);border-color:#ef4444;color:#fecaca}
 .quiz-exp{margin-top:10px;font-size:13px;color:#c7d2fe;background:#151f36;padding:10px 12px;border-radius:8px}
-.score-box{background:linear-gradient(110deg,rgba(139,92,246,.2),rgba(79,140,255,.2));border:1px solid var(--purple);padding:16px;border-radius:12px;margin-top:16px;font-weight:bold;text-align:center}
+.score-box{background:#1c2846;border:1px solid #8b5cf6;padding:16px;border-radius:12px;margin-top:16px;font-weight:bold;text-align:center}
 @media(max-width:700px){
 .layout{grid-template-columns:1fr}
 aside{display:none}
@@ -62,5 +60,380 @@ aside{display:none}
 header{padding:0 14px}
 }
 </style>
-<script src="
-  
+</head>
+<body>
+<header>
+  <a href="/" class="logo">ABONAVA <span>AI</span></a>
+  <button class="btn secondary hidden" id="logout" onclick="logout()">Sign out</button>
+</header>
+
+<section id="authScreen" class="auth">
+  <h1 id="authTitle">Welcome to ABONAVA AI</h1>
+  <p class="muted" id="authDescription">Sign in to your business workspace.</p>
+
+  <label>Email address</label>
+  <input id="email" type="email" placeholder="you@company.com" autocomplete="email">
+
+  <label>Password</label>
+  <input id="password" type="password" placeholder="Your password" autocomplete="current-password">
+
+  <button class="btn" id="authButton" onclick="authenticate()">Sign in</button>
+  <button class="btn secondary" id="switchButton" onclick="switchAuth()">Create an account</button>
+  <div id="message"></div>
+</section>
+
+<div id="workspace" class="layout hidden">
+  <aside>
+    <div class="logo">ABONAVA <span>AI</span></div>
+    <h3>WORKSPACE</h3>
+    <div class="menu active" id="navChat" onclick="switchTab('chat')">✦ AI Assistant</div>
+    <div class="menu" id="navQuiz" onclick="switchTab('quiz')">📝 AI Quiz</div>
+    <p class="muted" style="font-size:12px;margin-top:30px">Your Business. Powered by Intelligence.</p>
+  </aside>
+
+  <main class="main">
+    <div class="mobile-tabs">
+      <button class="btn" id="mobChat" onclick="switchTab('chat')">✦ AI Assistant</button>
+      <button class="btn secondary" id="mobQuiz" onclick="switchTab('quiz')">📝 AI Quiz</button>
+    </div>
+
+    <div id="chatTab">
+      <h1>AI Assistant</h1>
+      <p class="muted">Your intelligent business response assistant.</p>
+
+      <section class="panel">
+        <label>Business name</label>
+        <input id="businessName" placeholder="Enter your business name">
+
+        <label>Business type</label>
+        <input id="businessType" placeholder="Online store, fashion, electronics...">
+
+        <button class="btn secondary" style="margin-top:13px" onclick="saveBusiness()">Save business information</button>
+        <div class="status" id="businessStatus"></div>
+      </section>
+
+      <section class="panel">
+        <h3>Customer conversation</h3>
+        <div class="chat" id="chat">
+          <div class="bubble assistant">Hello! I'm your ABONAVA AI assistant. Send me a customer question and I'll help you prepare a reply.</div>
+        </div>
+
+        <div class="composer">
+          <textarea id="prompt" placeholder="Write a customer message..."></textarea>
+          <button class="btn" onclick="sendMessage()" id="sendButton">Send</button>
+        </div>
+        <div class="status" id="chatStatus">AI assistant ready.</div>
+      </section>
+    </div>
+
+    <div id="quizTab" class="hidden">
+      <h1>AI Quiz Generator</h1>
+      <p class="muted">Generate interactive multiple-choice quizzes on any topic.</p>
+
+      <section class="panel">
+        <label>Quiz Topic / Subject</label>
+        <input id="quizTopic" placeholder="Ex: English Grammar, E-commerce Sales, World History...">
+
+        <div class="grid-3">
+          <div>
+            <label>Difficulty Level</label>
+            <select id="quizLevel">
+              <option value="beginner">Beginner</option>
+              <option value="intermediate" selected>Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+          <div>
+            <label>Questions</label>
+            <select id="quizCount">
+              <option value="3">3 Questions</option>
+              <option value="5" selected>5 Questions</option>
+              <option value="10">10 Questions</option>
+            </select>
+          </div>
+          <div>
+            <label>Language</label>
+            <select id="quizLanguage">
+              <option value="English" selected>English</option>
+              <option value="French">Français</option>
+              <option value="Spanish">Español</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn" style="margin-top:16px;width:100%" id="generateQuizBtn" onclick="generateQuiz()">Generate Quiz</button>
+        <div class="status" id="quizStatus">Enter a topic and click Generate Quiz.</div>
+      </section>
+
+      <div id="quizContainer"></div>
+      <div id="quizScore" class="score-box hidden"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const SUPABASE_URL = "https://zsrkyikjyrfxbdkipnhu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_z17oqYBS5MKJFEaGH8Rf-w_7UHu4dUs";
+
+let accessToken = localStorage.getItem("abonava_token") || "";
+let isSignup = false;
+let history = [];
+let quizData = [];
+let quizScore = 0;
+let answeredCount = 0;
+
+function updateUI(){
+  const loggedIn = !!accessToken;
+  document.getElementById("authScreen").classList.toggle("hidden", loggedIn);
+  document.getElementById("workspace").classList.toggle("hidden", !loggedIn);
+  document.getElementById("logout").classList.toggle("hidden", !loggedIn);
+}
+
+updateUI();
+
+function showMessage(text){
+  document.getElementById("message").textContent = text;
+}
+
+function switchTab(tab){
+  const isChat = tab === "chat";
+  document.getElementById("chatTab").classList.toggle("hidden", !isChat);
+  document.getElementById("quizTab").classList.toggle("hidden", isChat);
+  document.getElementById("navChat").classList.toggle("active", isChat);
+  document.getElementById("navQuiz").classList.toggle("active", !isChat);
+  document.getElementById("mobChat").className = isChat ? "btn" : "btn secondary";
+  document.getElementById("mobQuiz").className = !isChat ? "btn" : "btn secondary";
+}
+
+function switchAuth(){
+  isSignup = !isSignup;
+  document.getElementById("authTitle").textContent = isSignup ? "Create your account" : "Welcome to ABONAVA AI";
+  document.getElementById("authDescription").textContent = isSignup ? "Create your business workspace." : "Sign in to your business workspace.";
+  document.getElementById("authButton").textContent = isSignup ? "Create account" : "Sign in";
+  document.getElementById("switchButton").textContent = isSignup ? "Already have an account? Sign in" : "Create an account";
+  showMessage("");
+}
+
+async function authenticate(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  if(!email || !password){
+    showMessage("Please enter your email and password.");
+    return;
+  }
+
+  const btn = document.getElementById("authButton");
+  btn.disabled = true;
+  showMessage("Signing in...");
+
+  try{
+    const endpoint = isSignup ? "signup" : "token?grant_type=password";
+    const res = await fetch(SUPABASE_URL + "/auth/v1/" + endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY
+      },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if(!res.ok){
+      throw new Error(data.msg || data.error_description || data.message || "Authentication failed.");
+    }
+    if(isSignup && !data.access_token){
+      showMessage("Account created! Check your email to confirm your account, then sign in.");
+      return;
+    }
+    accessToken = data.access_token;
+    localStorage.setItem("abonava_token", accessToken);
+    showMessage("");
+    updateUI();
+  }catch(err){
+    showMessage(err.message);
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+function logout(){
+  accessToken = "";
+  localStorage.removeItem("abonava_token");
+  history = [];
+  updateUI();
+}
+
+function saveBusiness(){
+  const name = document.getElementById("businessName").value.trim();
+  const type = document.getElementById("businessType").value.trim();
+  if(!name){
+    document.getElementById("businessStatus").textContent = "Enter your business name first.";
+    return;
+  }
+  localStorage.setItem("abonava_business_name", name);
+  localStorage.setItem("abonava_business_type", type);
+  document.getElementById("businessStatus").textContent = "Business information saved.";
+}
+
+const savedName = localStorage.getItem("abonava_business_name");
+const savedType = localStorage.getItem("abonava_business_type");
+if(savedName) document.getElementById("businessName").value = savedName;
+if(savedType) document.getElementById("businessType").value = savedType;
+
+function addBubble(text, kind){
+  const bubble = document.createElement("div");
+  bubble.className = "bubble " + kind;
+  bubble.textContent = text;
+  const chat = document.getElementById("chat");
+  chat.appendChild(bubble);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendMessage(){
+  const input = document.getElementById("prompt");
+  const message = input.value.trim();
+  if(!message) return;
+
+  input.value = "";
+  addBubble(message, "user");
+  history.push({ role: "user", content: message });
+
+  const button = document.getElementById("sendButton");
+  button.disabled = true;
+  document.getElementById("chatStatus").textContent = "ABONAVA AI is thinking...";
+
+  try{
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + accessToken
+      },
+      body: JSON.stringify({
+        message,
+        history,
+        businessName: document.getElementById("businessName").value,
+        businessType: document.getElementById("businessType").value
+      })
+    });
+    const data = await response.json();
+    if(!response.ok) throw new Error(data.error || "Chat request failed.");
+    const answer = data.reply || data.response || data.text;
+    addBubble(answer, "assistant");
+    history.push({ role: "assistant", content: answer });
+    document.getElementById("chatStatus").textContent = "Response received.";
+  }catch(error){
+    addBubble("Error: " + error.message, "assistant");
+    document.getElementById("chatStatus").textContent = "An error occurred.";
+  }finally{
+    button.disabled = false;
+  }
+}
+
+document.getElementById("prompt").addEventListener("keydown", function(event){
+  if(event.key === "Enter" && !event.shiftKey){
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+async function generateQuiz(){
+  const topic = document.getElementById("quizTopic").value.trim();
+  const level = document.getElementById("quizLevel").value;
+  const count = Number(document.getElementById("quizCount").value);
+  const language = document.getElementById("quizLanguage").value;
+
+  if(!topic){
+    document.getElementById("quizStatus").textContent = "Please enter a topic first.";
+    return;
+  }
+
+  const btn = document.getElementById("generateQuizBtn");
+  const container = document.getElementById("quizContainer");
+  const scoreBox = document.getElementById("quizScore");
+
+  btn.disabled = true;
+  scoreBox.classList.add("hidden");
+  container.innerHTML = "";
+  document.getElementById("quizStatus").textContent = "Generating your quiz with ABONAVA AI...";
+
+  try{
+    const response = await fetch("/api/quiz", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + accessToken
+      },
+      body: JSON.stringify({ topic, level, count, language })
+    });
+    const data = await response.json();
+    if(!response.ok) throw new Error(data.error || "Failed to generate quiz.");
+    if(!data.questions || !Array.isArray(data.questions)) throw new Error("Invalid quiz format.");
+
+    quizData = data.questions;
+    quizScore = 0;
+    answeredCount = 0;
+    renderQuiz();
+    document.getElementById("quizStatus").textContent = "Quiz ready! Select an answer for each question.";
+  }catch(error){
+    document.getElementById("quizStatus").textContent = "Error: " + error.message;
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+function renderQuiz(){
+  const container = document.getElementById("quizContainer");
+  container.innerHTML = "";
+
+  quizData.forEach((item, qIndex) => {
+    const card = document.createElement("div");
+    card.className = "quiz-card";
+
+    const title = document.createElement("div");
+    title.className = "quiz-q";
+    title.textContent = `${qIndex + 1}. ${item.question}`;
+    card.appendChild(title);
+
+    const optionsDiv = document.createElement("div");
+    optionsDiv.className = "quiz-options";
+
+    const expDiv = document.createElement("div");
+    expDiv.className = "quiz-exp hidden";
+    expDiv.textContent = "💡 " + (item.explanation || "");
+
+    item.options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "quiz-opt";
+      btn.textContent = opt;
+      btn.onclick = () => {
+        const allBtns = optionsDiv.querySelectorAll("button");
+        allBtns.forEach(b => {
+          b.disabled = true;
+          if(b.textContent.trim() === item.answer.trim()){
+            b.classList.add("correct");
+          }
+        });
+        if(opt.trim() === item.answer.trim()){
+          quizScore++;
+        } else {
+          btn.classList.add("wrong");
+        }
+        if(item.explanation) expDiv.classList.remove("hidden");
+        answeredCount++;
+        if(answeredCount === quizData.length){
+          const scoreBox = document.getElementById("quizScore");
+          scoreBox.textContent = `🎉 Quiz completed! Your score: ${quizScore} / ${quizData.length}`;
+          scoreBox.classList.remove("hidden");
+        }
+      };
+      optionsDiv.appendChild(btn);
+    });
+
+    card.appendChild(optionsDiv);
+    card.appendChild(expDiv);
+    container.appendChild(card);
+  });
+}
+</script>
+</body>
+</html>

@@ -506,5 +506,27 @@
         output.textContent = 'Network error. Please try again.';
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Generate AI
-    
+        btn.textContent = 'Generate AI Reply';
+      }
+    }
+
+    function copyReply() {
+      const text = document.getElementById('replyOutput').textContent;
+      if (!text || text.startsWith('Your generated')) return;
+      navigator.clipboard.writeText(text);
+      const copyBtn = document.getElementById('copyBtn');
+      copyBtn.textContent = 'Copied to Clipboard!';
+      setTimeout(() => { copyBtn.textContent = 'Copy Response'; }, 2000);
+    }
+
+    async function logout() {
+      await supabaseClient.auth.signOut();
+      document.getElementById('appView').style.display = 'none';
+      document.getElementById('authView').style.display = 'flex';
+    }
+
+    initApp();
+  </script>
+</body>
+            </html>
+            

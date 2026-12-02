@@ -301,4 +301,171 @@
       <button class="btn-logout" style="margin-top: 12px; width: 100%;" onclick="closePaywall()">Close</button>
     </div>
   </div>
-  
+    <script>
+    const SUPABASE_URL = 'https://zsrkyikjyrfxbdkipnhu.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_z17oqYBS5MKJFEaGH8Rf-w_7UHu4dUs';
+    const PADDLE_CLIENT_TOKEN = 'live_cdd6c2541ff4e4f969b8ede5360';
+    const PADDLE_PRICE_ID = 'pri_01m7yspafm8vk7fpyjjr5nv3dg';
+
+    let supabaseClient = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (e) {
+      console.error('Supabase init error:', e);
+    }
+
+    let authMode = 'signup';
+    let currentSession = null;
+    let currentUser = null;
+
+    try {
+      if (window.Paddle && PADDLE_CLIENT_TOKEN) {
+        Paddle.Initialize({
+          token: PADDLE_CLIENT_TOKEN,
+          eventCallback: function(data) {
+            if (data.name === 'checkout.completed') {
+              closePaywall();
+              alert('Thank you! Your subscription is activating. Refreshing your workspace...');
+              setTimeout(() => checkSubscriptionStatus(), 2500);
+            }
+          }
+        });
+      }
+    } catch (e) {
+      console.error('Paddle init error:', e);
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('authSubmitBtn').textContent = mode === 'signup' ? 'Start 3-Day Free Trial' : 'Sign In to Workspace';
+      document.getElementById('authMessage').textContent = '';
+    }
+
+    async function handleAuth() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value.trim();
+      const msg = document.getElementById('authMessage');
+      const btn = document.getElementById('authSubmitBtn');
+
+      if (!supabaseClient) {
+        msg.style.color = '#ef4444';
+        msg.textContent = 'Auth service failed to load. Check your connection and refresh.';
+        return;
+      }
+
+      if (!email || password.length < 6) {
+        msg.style.color = '#ef4444';
+        msg.textContent = 'Enter a valid email and a password of at least 6 characters.';
+        return;
+      }
+
+      btn.disabled = true;
+      msg.style.color = '#9ca3af';
+      msg.textContent = authMode === 'signup' ? 'Creating your account...' : 'Signing in...';
+
+      try {
+        let result;
+        if (authMode === 'signup') {
+          result = await supabaseClient.auth.signUp({ email, password });
+        } else {
+          result = await supabaseClient.auth.signInWithPassword({ email, password });
+        }
+
+        if (result.error) {
+          msg.style.color = '#ef4444';
+          msg.textContent = result.error.message;
+          return;
+        }
+
+        if (result.data.session) {
+          await showWorkspace(result.data.session);
+        } else {
+          msg.style.color = '#10b981';
+          msg.textContent = 'Account created! Check your email to confirm, or sign in now.';
+        }
+      } catch (err) {
+        msg.style.color = '#ef4444';
+        msg.textContent = 'Connection error. Please try again.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function showWorkspace(session) {
+      currentSession = session;
+      currentUser = session.user;
+      document.getElementById('authView').style.display = 'none';
+      document.getElementById('appView').style.display = 'flex';
+      document.getElementById('userEmail').textContent = currentUser.email;
+      await checkSubscriptionStatus();
+    }
+
+    async function initApp() {
+      document.getElementById('authView').style.display = 'flex';
+      document.getElementById('appView').style.display = 'none';
+      if (!supabaseClient) return;
+
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) {
+          await showWorkspace(session);
+        }
+      } catch (e) {
+        console.error('Session check failed:', e);
+      }
+    }
+
+    async function checkSubscriptionStatus() {
+      try {
+        const res = await fetch('/api/subscription-status', {
+          headers: { 'Authorization': `Bearer ${currentSession.access_token}` }
+        });
+        const data = await res.json();
+
+        const banner = document.getElementById('trialBanner');
+        const trialText = document.getElementById('trialText');
+        const upgradeBtn = document.getElementById('upgradeBtn');
+
+        banner.style.display = 'flex';
+
+        if (data.status === 'active') {
+          banner.className = 'trial-banner active-pro';
+          trialText.innerHTML = '<strong>ABONAVA AI Pro Active</strong> — Unlimited AI customer replies enabled.';
+          upgradeBtn.style.display = 'none';
+          closePaywall();
+        } else if (data.status === 'trialing' && data.hasAccess) {
+          banner.className = 'trial-banner';
+          const dayLabel = data.daysLeft === 1 ? '1 day' : `${data.daysLeft} days`;
+          trialText.innerHTML = `Free Trial Active: <strong>${dayLabel} remaining</strong>. Upgrade anytime to keep uninterrupted access.`;
+          upgradeBtn.style.display = 'inline-block';
+        } else {
+          banner.className = 'trial-banner expired';
+          trialText.innerHTML = '<strong>Your 3-day free trial has expired.</strong> Subscribe to continue generating replies.';
+          upgradeBtn.style.display = 'inline-block';
+          document.getElementById('paywallModal').style.display = 'flex';
+        }
+      } catch (err) {
+        console.error('Error checking subscription:', err);
+      }
+    }
+
+    function openPaddleCheckout() {
+      if (!window.Paddle || !PADDLE_PRICE_ID) {
+        alert('Paddle checkout is initializing. Please try again in a second.');
+        return;
+      }
+
+      Paddle.Checkout.open({
+        items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
+        customer: { email: currentUser.email },
+        customData: { user_id: currentUser.id }
+      });
+    }
+
+    function closePaywall() {
+      document.getElementById('paywallModal
+      

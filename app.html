@@ -208,3 +208,97 @@
     .price-tag span { font-size: 0.95rem; font-weight: 400; color: var(--muted); }
   </style>
 </head>
+<body>
+
+  <div id="authView" class="auth-wrapper" style="display: none;">
+    <div class="auth-card">
+      <div class="auth-brand">ABONAVA <span>AI</span></div>
+      <div class="auth-sub">Start your 3-day free trial. No credit card required.</div>
+
+      <div class="auth-tabs">
+        <button id="tabSignup" class="auth-tab active" onclick="switchAuthMode('signup')">Create Account</button>
+        <button id="tabLogin" class="auth-tab" onclick="switchAuthMode('login')">Sign In</button>
+      </div>
+
+      <label for="authEmail">Work Email</label>
+      <input type="email" id="authEmail" placeholder="you@yourstore.com" />
+
+      <label for="authPassword">Password (min. 6 characters)</label>
+      <input type="password" id="authPassword" placeholder="••••••••" />
+
+      <button id="authSubmitBtn" class="btn-primary" onclick="handleAuth()">Start 3-Day Free Trial</button>
+      <div id="authMessage" class="auth-msg"></div>
+    </div>
+  </div>
+
+  <div id="appView" style="display: none; flex-direction: column; min-height: 100vh;">
+    <div id="trialBanner" class="trial-banner" style="display: none;">
+      <div id="trialText" class="trial-info">Checking your subscription status...</div>
+      <button id="upgradeBtn" class="btn-upgrade" onclick="openPaddleCheckout()">Upgrade to Pro ($299/mo)</button>
+    </div>
+
+    <header>
+      <div class="brand">ABONAVA <span>AI</span></div>
+      <div class="user-controls">
+        <span id="userEmail" class="user-email">Loading...</span>
+        <button class="btn-logout" onclick="logout()">Sign Out</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="grid">
+        <div class="card">
+          <h2>1. Customer Inquiry & Store Settings</h2>
+
+          <label for="storeName">Store Name</label>
+          <input type="text" id="storeName" placeholder="e.g., LuxeGlow Cosmetics" />
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label for="tone">Reply Tone</label>
+              <select id="tone">
+                <option value="Professional, empathetic, and persuasive">Professional & Empathetic</option>
+                <option value="Friendly, warm, and upbeat">Friendly & Warm</option>
+                <option value="Firm, polite, and policy-focused">Polite & Policy-Focused</option>
+                <option value="VIP concierge, apologetic, and retention-oriented">VIP Retention</option>
+              </select>
+            </div>
+            <div>
+              <label for="language">Language</label>
+              <select id="language">
+                <option value="English">English (US/UK)</option>
+                <option value="French">Français</option>
+                <option value="Spanish">Español</option>
+                <option value="German">Deutsch</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="policyContext">Store Policies / Context (Optional)</label>
+          <input type="text" id="policyContext" placeholder="e.g., 30-day returns, shipping takes 3-5 business days" />
+
+          <label for="customerMessage">Customer Message *</label>
+          <textarea id="customerMessage" placeholder="Paste the customer's email, DM, or support ticket here..."></textarea>
+
+          <button id="generateBtn" class="btn-primary" onclick="generateReply()">Generate AI Reply</button>
+        </div>
+
+        <div class="card">
+          <h2>2. Ready-to-Send AI Response</h2>
+          <div id="replyOutput" class="reply-box">Your generated customer response will appear here...</div>
+          <button id="copyBtn" class="btn-copy" onclick="copyReply()">Copy Response</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="paywallModal" class="paywall-overlay">
+    <div class="paywall-card">
+      <h3>Your 3-Day Free Trial Has Ended</h3>
+      <p>Upgrade to <strong>ABONAVA AI Pro</strong> to unlock unlimited AI customer responses, faster support workflows, and higher store conversions.</p>
+      <div class="price-tag">$299 <span>/ month</span></div>
+      <button class="btn-primary" onclick="openPaddleCheckout()">Subscribe Now with Paddle</button>
+      <button class="btn-logout" style="margin-top: 12px; width: 100%;" onclick="closePaywall()">Close</button>
+    </div>
+  </div>
+  

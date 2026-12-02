@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ABONAVA AI — E-Commerce Customer Response Workspace</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
   <style>
     :root {
       --bg: #0b0f19;
@@ -14,246 +12,30 @@
       --primary: #3b82f6;
       --primary-hover: #2563eb;
       --accent: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
       --text: #f3f4f6;
       --muted: #9ca3af;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-
-    .auth-wrapper {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .auth-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 420px;
-      padding: 28px;
-    }
+    .auth-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .auth-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 420px; padding: 28px; }
     .auth-brand { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 6px; }
     .auth-brand span { color: var(--primary); }
     .auth-sub { text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 22px; line-height: 1.4; }
-    .otp-input {
-      text-align: center;
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: 8px;
-    }
-    .auth-msg {
-      margin-top: 14px;
-      font-size: 0.85rem;
-      text-align: center;
-      min-height: 20px;
-      line-height: 1.4;
-    }
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--primary);
-      font-size: 0.85rem;
-      cursor: pointer;
-      margin-top: 12px;
-      width: 100%;
-      text-align: center;
-      text-decoration: underline;
-    }
-
-    .trial-banner {
-      background: linear-gradient(90deg, #1e3a8a, #1d4ed8);
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-    }
-    .trial-banner.expired { background: linear-gradient(90deg, #7f1d1d, #b91c1c); }
-    .trial-banner.active-pro { background: linear-gradient(90deg, #065f46, #047857); }
-    .trial-info { font-size: 0.95rem; font-weight: 500; }
-    .btn-upgrade {
-      background: #ffffff;
-      color: #0f172a;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    header {
-      padding: 16px 24px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(19, 26, 42, 0.8);
-    }
-    .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.5px; color: #fff; }
+    header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: rgba(19, 26, 42, 0.8); }
+    .brand { font-size: 1.25rem; font-weight: 800; color: #fff; }
     .brand span { color: var(--primary); }
-    .user-controls { display: flex; align-items: center; gap: 12px; }
-    .user-email { font-size: 0.85rem; color: var(--muted); }
-    .btn-logout {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-    .btn-logout:hover { color: #fff; border-color: #4b5563; }
-
-    main {
-      max-width: 960px;
-      width: 100%;
-      margin: 24px auto;
-      padding: 0 16px;
-      flex: 1;
-    }
-    .inbox-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    .inbox-status-badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
-    .inbox-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      flex: 1;
-      min-width: 260px;
-      justify-content: flex-end;
-    }
-    .inbox-controls input {
-      max-width: 260px;
-      margin: 0;
-    }
-    .btn-connect {
-      background: var(--accent);
-      color: #06281e;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
+    main { max-width: 960px; width: 100%; margin: 24px auto; padding: 0 16px; flex: 1; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
     .card h2 { font-size: 1.1rem; margin-bottom: 16px; color: #fff; }
-
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
-    input, select, textarea {
-      width: 100%;
-      background: #0b0f19;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    input, select, textarea { width: 100%; background: #0b0f19; border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.95rem; outline: none; }
     textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
-
-    .btn-primary {
-      width: 100%;
-      margin-top: 16px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .btn-send-email {
-      width: 100%;
-      margin-top: 12px;
-      background: var(--accent);
-      color: #06281e;
-      border: none;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-send-email:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .btn-copy {
-      margin-top: 10px;
-      background: #1f2937;
-      color: #fff;
-      border: 1px solid var(--border);
-      padding: 10px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 500;
-      width: 100%;
-    }
-
-    .paywall-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 8, 15, 0.88);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 1000;
-    }
-    .paywall-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      max-width: 440px;
-      width: 100%;
-      padding: 28px;
-      text-align: center;
-    }
-    .paywall-card h3 { font-size: 1.4rem; margin-bottom: 10px; }
-    .paywall-card p { color: var(--muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 20px; }
-    .price-tag { font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 18px; }
-    .price-tag span { font-size: 0.95rem; font-weight: 400; color: var(--muted); }
+    .btn-primary { width: 100%; margin-top: 16px; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    .btn-send { width: 100%; margin-top: 12px; background: var(--accent); color: #06281e; border: none; padding: 12px; border-radius: 8px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+    .btn-secondary { width: 100%; margin-top: 10px; background: #1f2937; color: #fff; border: 1px solid var(--border); padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
   </style>
 </head>
 <body>
@@ -261,57 +43,24 @@
   <div id="authView" class="auth-wrapper" style="display: flex;">
     <div class="auth-card">
       <div class="auth-brand">ABONAVA <span>AI</span></div>
-      <div class="auth-sub">Sign in with your store email to receive a 6-digit verification code and start your 3-day free trial.</div>
-
-      <div id="stepEmail">
-        <label for="authEmail">Store / Work Email</label>
-        <input type="email" id="authEmail" value="abonapascal07@gmail.com" placeholder="founder@yourstore.com" />
-        <button id="sendCodeBtn" class="btn-primary">Continue with Email (Send 6-Digit Code)</button>
-        <button id="directTestBtn" class="btn-copy" style="margin-top: 10px;">Direct Gmail Test Mode (Bypass OTP)</button>
-      </div>
-
-      <div id="stepOtp" style="display: none;">
-        <label for="otpCode">Enter 6-Digit Code sent to <strong id="sentToEmail"></strong></label>
-        <input type="text" id="otpCode" class="otp-input" maxlength="6" inputmode="numeric" placeholder="000000" />
-        <button id="verifyCodeBtn" class="btn-primary">Verify Code & Start 3-Day Trial</button>
-        <button id="resetStepBtn" class="link-btn">Use a different email address</button>
-      </div>
-
-      <div id="authMessage" class="auth-msg"></div>
+      <div class="auth-sub">Connect your store email and test real automated customer replies via Gmail.</div>
+      <label for="authEmail">Store / Work Email</label>
+      <input type="email" id="authEmail" value="abonapascal07@gmail.com" />
+      <button id="directTestBtn" class="btn-primary" type="button">Direct Gmail Test Mode (Bypass OTP)</button>
+      <div id="authMessage" style="margin-top: 12px; font-size: 0.85rem; text-align: center; color: #10b981;"></div>
     </div>
   </div>
 
   <div id="appView" style="display: none; flex-direction: column; min-height: 100vh;">
-    <div id="trialBanner" class="trial-banner" style="display: flex;">
-      <div id="trialText" class="trial-info">3-Day Free Trial Active — Gmail SMTP Connected</div>
-      <button id="upgradeBtn" class="btn-upgrade">Activate Card / Pro ($299/mo)</button>
-    </div>
-
     <header>
       <div class="brand">ABONAVA <span>AI</span></div>
-      <div class="user-controls">
-        <span id="userEmail" class="user-email">abonapascal07@gmail.com</span>
-        <button id="logoutBtn" class="btn-logout">Sign Out</button>
-      </div>
+      <span id="userEmail" style="font-size: 0.85rem; color: #9ca3af;">abonapascal07@gmail.com</span>
     </header>
 
     <main>
-      <div class="inbox-card">
-        <div>
-          <span id="inboxBadge" class="inbox-status-badge">Gmail SMTP Ready</span>
-          <div style="font-weight: 700; font-size: 1rem;">Connected Store Support Email</div>
-          <div id="inboxDesc" style="font-size: 0.85rem; color: var(--muted);">Sending replies directly via Render Gmail SMTP (abonapascal07@gmail.com).</div>
-        </div>
-        <div class="inbox-controls">
-          <input type="email" id="supportInboxEmail" value="abonapascal07@gmail.com" />
-          <button id="connectInboxBtn" class="btn-connect">Save Email</button>
-        </div>
-      </div>
-
       <div class="grid">
         <div class="card">
           <h2>1. Customer Inquiry & Store Settings</h2>
-
           <label for="customerEmailInput">Customer Email (Recipient) *</label>
           <input type="email" id="customerEmailInput" placeholder="customer@example.com" />
 
@@ -321,242 +70,101 @@
           <label for="storeName">Store Name</label>
           <input type="text" id="storeName" placeholder="e.g., LuxeGlow Cosmetics" />
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <div>
-              <label for="tone">Reply Tone</label>
-              <select id="tone">
-                <option value="Professional, empathetic, and persuasive">Professional & Empathetic</option>
-                <option value="Friendly, warm, and upbeat">Friendly & Warm</option>
-                <option value="Firm, polite, and policy-focused">Polite & Policy-Focused</option>
-                <option value="VIP concierge, apologetic, and retention-oriented">VIP Retention</option>
-              </select>
-            </div>
-            <div>
-              <label for="language">Language</label>
-              <select id="language">
-                <option value="English">English (US/UK)</option>
-                <option value="French">Français</option>
-                <option value="Spanish">Español</option>
-                <option value="German">Deutsch</option>
-              </select>
-            </div>
-          </div>
-
           <label for="policyContext">Store Policies / Context (Optional)</label>
-          <input type="text" id="policyContext" placeholder="e.g., 30-day returns, shipping takes 3-5 business days" />
+          <input type="text" id="policyContext" placeholder="e.g., 30-day returns, shipping 2-5 business days" />
 
           <label for="customerMessage">Customer Message *</label>
-          <textarea id="customerMessage" placeholder="Paste the customer's email, DM, or support ticket here..."></textarea>
+          <textarea id="customerMessage" placeholder="Paste the customer's email or support message here..."></textarea>
 
-          <button id="generateBtn" class="btn-primary">Generate AI Reply</button>
+          <button id="generateBtn" class="btn-primary" type="button">Generate AI Reply</button>
         </div>
 
         <div class="card">
           <h2>2. Ready-to-Send AI Response</h2>
-          <label for="replyOutput">Edit or review response before sending:</label>
-          <textarea id="replyOutput" style="min-height: 250px;" placeholder="Your generated customer response will appear here..."></textarea>
-          <button id="sendEmailBtn" class="btn-send-email">Send Real Email via Gmail Now</button>
-          <button id="copyBtn" class="btn-copy">Copy Response</button>
-          <div id="sendStatusMsg" style="margin-top: 10px; font-size: 0.88rem; text-align: center;"></div>
+          <label for="replyOutput">Response Text</label>
+          <textarea id="replyOutput" style="min-height: 240px;" placeholder="Generated reply will appear here..."></textarea>
+          <button id="sendEmailBtn" class="btn-send" type="button">Send Real Email via Gmail Now</button>
+          <button id="copyBtn" class="btn-secondary" type="button">Copy Response</button>
+          <div id="sendStatusMsg" style="margin-top: 10px; font-size: 0.9rem; text-align: center;"></div>
         </div>
       </div>
     </main>
   </div>
 
-  <div id="paywallModal" class="paywall-overlay">
-    <div class="paywall-card">
-      <h3 id="paywallTitle">Start Your 3-Day Free Trial</h3>
-      <p id="paywallDesc">Add your card to activate <strong>ABONAVA AI Pro</strong> ($299/mo after your 3-day free trial) and unlock automated customer email responses.</p>
-      <div class="price-tag">$299 <span>/ month</span></div>
-      <button id="paddleCheckoutBtn" class="btn-primary">Continue with Card (Paddle)</button>
-      <button id="closePaywallBtn" class="btn-logout" style="margin-top: 12px; width: 100%;">Explore Workspace First</button>
-    </div>
-  </div>
-
   <script>
-    const SUPABASE_URL = 'https://zsrkyikjyrfxbdkipnhu.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_z17oqYBS5MKJFEaGH8Rf-w_7UHu4dUs';
-    const PADDLE_CLIENT_TOKEN = 'live_cdd6c2541ff4e4f969b8ede5360';
-    const PADDLE_PRICE_ID = 'pri_01m7yspafm8vk7fpyjjr5nv3dg';
-
-    let supabaseClient = null;
-    try {
-      if (window.supabase && typeof window.supabase.createClient === 'function') {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      }
-    } catch (e) {
-      console.error('Supabase init error:', e);
-    }
-
-    let pendingEmail = '';
-    let currentSession = null;
-    let currentUser = null;
-    let isTestMode = false;
-
-    try {
-      if (window.Paddle && PADDLE_CLIENT_TOKEN) {
-        Paddle.Initialize({
-          token: PADDLE_CLIENT_TOKEN,
-          eventCallback: function(data) {
-            if (data.name === 'checkout.completed') {
-              closePaywall();
-              alert('Card verified! Your 3-day free trial & ABONAVA AI Pro subscription are active.');
-              setTimeout(() => checkSubscriptionStatus(false), 2000);
-            }
-          }
-        });
-      }
-    } catch (e) {
-      console.error('Paddle init error:', e);
-    }
-
-    function openPaddleCheckout() {
-      if (!window.Paddle) {
-        alert('Paddle SDK still loading. Please try again in a second.');
-        return;
-      }
-      const emailToUse = (currentUser && currentUser.email) || document.getElementById('authEmail').value.trim() || 'abonapascal07@gmail.com';
-      const userIdToUse = (currentUser && currentUser.id) || 'test-admin-user';
-      Paddle.Checkout.open({
-        items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
-        customer: { email: emailToUse },
-        customData: { user_id: userIdToUse }
-      });
-    }
-
-    function closePaywall() {
-      document.getElementById('paywallModal').style.display = 'none';
-    }
-
-    async function sendOtpCode() {
-      const emailInput = document.getElementById('authEmail');
-      const msg = document.getElementById('authMessage');
-      const btn = document.getElementById('sendCodeBtn');
-      const email = emailInput ? emailInput.value.trim() : '';
-
-      msg.style.color = '#9ca3af';
-      msg.textContent = 'Sending 6-digit verification code...';
-
-      if (!supabaseClient) {
-        msg.style.color = '#ef4444';
-        msg.textContent = 'Supabase SDK blocked. Use Direct Gmail Test Mode below.';
-        return;
-      }
-
-      if (!email || !email.includes('@')) {
-        msg.style.color = '#ef4444';
-        msg.textContent = 'Please enter a valid email address.';
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Sending code...';
-
-      try {
-        const { error } = await supabaseClient.auth.signInWithOtp({
-          email,
-          options: { shouldCreateUser: true }
-        });
-
-        if (error) {
-          msg.style.color = '#ef4444';
-          msg.textContent = error.message + ' (Tip: Click Direct Gmail Test Mode below)';
-          return;
-        }
-
-        pendingEmail = email;
-        document.getElementById('sentToEmail').textContent = email;
-        document.getElementById('stepEmail').style.display = 'none';
-        document.getElementById('stepOtp').style.display = 'block';
-        msg.style.color = '#10b981';
-        msg.textContent = '6-digit code sent! Check your inbox and spam folder.';
-      } catch (err) {
-        msg.style.color = '#ef4444';
-        msg.textContent = 'Error: ' + (err.message || 'Network error.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Continue with Email (Send 6-Digit Code)';
-      }
-    }
-
-    async function verifyOtpCode() {
-      const token = document.getElementById('otpCode').value.trim();
-      const msg = document.getElementById('authMessage');
-      const btn = document.getElementById('verifyCodeBtn');
-
-      if (!token || token.length < 6) {
-        msg.style.color = '#ef4444';
-        msg.textContent = 'Please enter the 6-digit code from your email.';
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Verifying...';
-
-      try {
-        const { data, error } = await supabaseClient.auth.verifyOtp({
-          email: pendingEmail,
-          token,
-          type: 'email'
-        });
-
-        if (error) {
-          msg.style.color = '#ef4444';
-          msg.textContent = error.message;
-          return;
-        }
-
-        if (data && data.session) {
-          await showWorkspace(data.session, true);
-        }
-      } catch (err) {
-        msg.style.color = '#ef4444';
-        msg.textContent = 'Verification failed: ' + (err.message || 'Please try again.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Verify Code & Start 3-Day Trial';
-      }
-    }
-
-    function enterDirectTestMode() {
-      const email = document.getElementById('authEmail').value.trim() || 'abonapascal07@gmail.com';
-      isTestMode = true;
-      currentUser = { id: 'admin-test', email };
-      document.getElementById('authView').style.display = 'none';
-      document.getElementById('appView').style.display = 'flex';
+    document.getElementById('directTestBtn').addEventListener('click', function () {
+      var email = document.getElementById('authEmail').value.trim() || 'abonapascal07@gmail.com';
       document.getElementById('userEmail').textContent = email;
-      document.getElementById('supportInboxEmail').value = email;
-      document.getElementById('trialText').innerHTML = '<strong>Direct Gmail Test Mode</strong> — Ready to generate & send real emails.';
-    }
-
-    async function showWorkspace(session, isFreshLogin = false) {
-      isTestMode = false;
-      currentSession = session;
-      currentUser = session.user;
       document.getElementById('authView').style.display = 'none';
       document.getElementById('appView').style.display = 'flex';
-      document.getElementById('userEmail').textContent = currentUser.email;
-      document.getElementById('supportInboxEmail').value = currentUser.email;
-      await checkSubscriptionStatus(isFreshLogin);
-    }
+    });
 
-    async function checkSubscriptionStatus(promptCardOnFirstLogin = false) {
-      if (!currentSession) return;
+    document.getElementById('generateBtn').addEventListener('click', function () {
+      var msg = document.getElementById('customerMessage').value.trim();
+      var store = document.getElementById('storeName').value.trim() || 'Our Store';
+      var policy = document.getElementById('policyContext').value.trim() || '30-day return policy and tracked shipping in 2-5 business days';
+      if (!msg) {
+        alert('Please enter a customer message first.');
+        return;
+      }
+      document.getElementById('replyOutput').value =
+        'Hello,\n\nThank you for contacting ' + store + '. Regarding your message ("' + msg.slice(0, 80) + '"), our team is on it right away.\n\nAs a reminder, we offer ' + policy + '. Please reply to this email if you need anything else.\n\nBest regards,\n' + store;
+    });
+
+    document.getElementById('sendEmailBtn').addEventListener('click', async function () {
+      var customerEmail = document.getElementById('customerEmailInput').value.trim();
+      var subject = document.getElementById('emailSubjectInput').value.trim();
+      var replyText = document.getElementById('replyOutput').value.trim();
+      var statusMsg = document.getElementById('sendStatusMsg');
+      var btn = document.getElementById('sendEmailBtn');
+
+      if (!customerEmail || customerEmail.indexOf('@') === -1) {
+        statusMsg.style.color = '#ef4444';
+        statusMsg.textContent = 'Please enter a valid Customer Email address.';
+        return;
+      }
+      if (!replyText) {
+        statusMsg.style.color = '#ef4444';
+        statusMsg.textContent = 'Please generate or enter a reply first.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sending via Gmail...';
+      statusMsg.style.color = '#9ca3af';
+      statusMsg.textContent = 'Sending request to /api/send-support-reply...';
+
       try {
-        const res = await fetch('/api/subscription-status', {
-          headers: { 'Authorization': `Bearer ${currentSession.access_token}` }
+        var res = await fetch('/api/send-support-reply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ customerEmail: customerEmail, subject: subject, replyText: replyText })
         });
-        const data = await res.json();
+        var data = await res.json();
+        if (!res.ok) {
+          statusMsg.style.color = '#ef4444';
+          statusMsg.textContent = data.error || 'Failed to send email.';
+        } else {
+          statusMsg.style.color = '#10b981';
+          statusMsg.textContent = 'Email sent successfully from abonapascal07@gmail.com!';
+        }
+      } catch (err) {
+        statusMsg.style.color = '#ef4444';
+        statusMsg.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Real Email via Gmail Now';
+      }
+    });
 
-        const banner = document.getElementById('trialBanner');
-        const trialText = document.getElementById('trialText');
-        const upgradeBtn = document.getElementById('upgradeBtn');
-
-        banner.style.display = 'flex';
-
-        if (data.status === 'active') {
-          banner.className = 'trial-banner active-pro';
-          trialText.innerHTML = '<strong>ABONAVA AI Pro Active</strong> — Automated AI email replies enabled.';
-          upgradeBtn.style.display = 'none';
-          closePaywall();
-        } else if (
+    document.getElementById('copyBtn').addEventListener('click', function () {
+      var text = document.getElementById('replyOutput').value;
+      if (!text) return;
+      navigator.clipboard.writeText(text);
+      var btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copied!';
+      setTimeout(function () { btn.textContent = 'Copy Response'; }, 1500);
+    });
+  </script>
+</body>
+</html>

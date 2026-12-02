@@ -1,339 +1,249 @@
-require("dotenv").config();
-
-const express = require("express");
-const path = require("path");
-const fs = require("fs");
+const express = require('express');
+const path = require('path');
+const crypto = require('crypto');
+const { createClient } = require('@supabase/supabase-js');
+const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const PUBLIC_DIR = __dirname;
 
-// ==========================================
-// 1. MIDDLEWARES
-// ==========================================
+// --- CONFIGURATION DES CLIENTS ---
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://zsrkyikjyrfxbdkipnhu.supabase.co';
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const PADDLE_WEBHOOK_SECRET = process.env.PADDLE_WEBHOOK_SECRET || '';
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(express.static(PUBLIC_DIR, { index: false }));
-
-// ==========================================
-// 2. ROUTE DE SANTÉ
-// ==========================================
-
-app.get("/health", (req, res) => {
-  res.status(200).json({
-    status: "ok",
-    service: "ABONAVA AI"
-  });
+const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+  auth: { autoRefreshToken: false, persistSession: false }
 });
 
-// ==========================================
-// 3. ROUTES DES PAGES HTML
-// ==========================================
+const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
-function sendPage(res, names) {
-  for (const name of names) {
-    const file = path.join(PUBLIC_DIR, name);
-
-    if (fs.existsSync(file)) {
-      return res.sendFile(file);
-    }
-  }
-
-  return res.status(404).send(
-    "Page introuvable : " + names.join(" ou ")
-  );
-}
-
-app.get(["/", "/landing.html", "/index.html"], (req, res) => {
-  sendPage(res, ["index.html", "landing.html"]);
-});
-
-app.get(["/app", "/app.html"], (req, res) => {
-  sendPage(res, ["app.html", "chat.html"]);
-});
-
-app.get(["/chat", "/chat.html"], (req, res) => {
-  sendPage(res, ["chat.html", "app.html"]);
-});
-
-app.get(["/pricing", "/pricing.html"], (req, res) => {
-  sendPage(res, ["pricing.html"]);
-});
-
-app.get(["/checkout", "/checkout.html"], (req, res) => {
-  sendPage(res, ["checkout.html"]);
-});
-
-app.get(["/terms", "/terms.html"], (req, res) => {
-  sendPage(res, ["terms.html"]);
-});
-
-app.get(["/privacy", "/privacy.html"], (req, res) => {
-  sendPage(res, ["privacy.html"]);
-});
-
-app.get(["/refund", "/refund.html"], (req, res) => {
-  sendPage(res, ["refund.html"]);
-});
-
-// ==========================================
-// 4. INITIALISATION GEMINI AI
-// ==========================================
-
-let aiClient = null;
-
-try {
-  const { GoogleGenAI } = require("@google/genai");
-
-  if (process.env.GEMINI_API_KEY) {
-    aiClient = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY
-    });
-  }
-} catch (err) {
-  console.warn(
-    "Module Gemini non initialisé :",
-    err.message
-  );
-}
-
-const GEMINI_MODEL = "gemini-3.5-flash-lite";
-
-// ==========================================
-// 5. GENERATION DE QUIZ
-// ==========================================
-
-app.post(
-  ["/api/quiz", "/api/generate-quiz", "/quiz"],
-  async (req, res) => {
-    try {
-      if (!aiClient) {
-        return res.status(500).json({
-          error: "GEMINI_API_KEY manquante sur Render."
-        });
-      }
-
-      const {
-        topic,
-        subject,
-        level,
-        count = 5,
-        language = "English"
-      } = req.body;
-
-      const quizTopic = topic || subject || "General Knowledge";
-
-      const prompt = `Generate a ${count}-question multiple-choice quiz about "${quizTopic}" (difficulty: ${level || "intermediate"}) in ${language}.
-
-Return ONLY valid JSON in this exact format without markdown backticks:
-
-{
-  "questions": [
-    {
-      "question": "Question text?",
-      "options": ["Option A", "Option B", "Option C", "Option D"],
-      "answer": "Option A",
-      "explanation": "Short explanation"
-    }
-  ]
-}`;
-
-      const response = await aiClient.models.generateContent({
-        model: GEMINI_MODEL,
-        contents: prompt
-      });
-
-      const rawText = response.text
-        .replace(/```json|```/g, "")
-        .trim();
-
-      const quizData = JSON.parse(rawText);
-
-      return res.json(quizData);
-
-    } catch (error) {
-      console.error("Erreur Quiz Gemini :", error);
-
-      return res.status(500).json({
-        error: "Erreur lors de la génération du quiz : " + error.message
-      });
-    }
-  }
-);
-
-// ==========================================
-// 6. CHAT / ASSISTANT IA
-// ==========================================
-
-app.post(["/api/chat", "/api/reply"], async (req, res) => {
+// --- WEBHOOK PADDLE (DOIT ÊTRE AVANT express.json()) ---
+app.post('/api/paddle-webhook', express.raw({ type: 'application/json' }), async (req, res) => {
   try {
-    if (!aiClient) {
-      return res.status(500).json({
-        error: "GEMINI_API_KEY manquante sur Render."
-      });
-    }
+    const signatureHeader = req.headers['paddle-signature'];
+    const rawBody = req.body.toString('utf8');
 
-    const {
-      message,
-      prompt: userPrompt,
-      context,
-      businessName,
-      businessType,
-      history
-    } = req.body;
+    // Vérification de signature Paddle si le secret est configuré
+    if (PADDLE_WEBHOOK_SECRET && signatureHeader) {
+      const parts = signatureHeader.split(';').reduce((acc, part) => {
+        const [k, v] = part.split('=');
+        acc[k] = v;
+        return acc;
+      }, {});
 
-    const input = message || userPrompt;
+      if (parts.ts && parts.h1) {
+        const signedPayload = `${parts.ts}:${rawBody}`;
+        const expectedSig = crypto
+          .createHmac('sha256', PADDLE_WEBHOOK_SECRET)
+          .update(signedPayload)
+          .digest('hex');
 
-    if (!input) {
-      return res.status(400).json({
-        error: "Message vide."
-      });
-    }
-
-    const businessInfo = [
-      context,
-      businessName ? `Business name: ${businessName}` : "",
-      businessType ? `Business type: ${businessType}` : ""
-    ].filter(Boolean).join(" | ");
-
-    const conversationHistory = Array.isArray(history)
-      ? history.slice(-20).map(item => {
-          const role = item.role || "user";
-          const text = item.content || item.parts?.map(part => part.text || "").join(" ") || "";
-          return `${role}: ${text}`;
-        }).join("\n")
-      : "";
-
-    const fullPrompt = `
-${businessInfo ? "Business context: " + businessInfo : ""}
-
-${conversationHistory ? "Conversation history:\n" + conversationHistory : ""}
-
-Customer message: ${input}
-
-Write a helpful, professional response:
-`;
-
-    const response = await aiClient.models.generateContent({
-      model: GEMINI_MODEL,
-      contents: fullPrompt
-    });
-
-    return res.json({
-      reply: response.text,
-      response: response.text
-    });
-
-  } catch (error) {
-    console.error("Erreur Chat Gemini :", error);
-
-    return res.status(500).json({
-      error: error.message
-    });
-  }
-});
-
-// ==========================================
-// 7. PAIEMENT PADDLE
-// ==========================================
-
-app.post("/api/checkout", async (req, res) => {
-  try {
-    const { Paddle, Environment } = require("@paddle/paddle-node-sdk");
-
-    const apiKey = process.env.PADDLE_API_KEY;
-
-    if (!apiKey) {
-      return res.status(500).json({
-        error: "PADDLE_API_KEY manquante dans Render."
-      });
-    }
-
-    const paddle = new Paddle(apiKey, {
-      environment:
-        process.env.PADDLE_ENV === "production"
-          ? Environment.production
-          : Environment.sandbox
-    });
-
-    const { plan } = req.body;
-
-    const priceMap = {
-      starter: process.env.PADDLE_PRICE_STARTER,
-      pro: process.env.PADDLE_PRICE_PRO,
-      enterprise: process.env.PADDLE_PRICE_ENTERPRISE
-    };
-
-    const priceId = priceMap[plan];
-
-    if (!priceId) {
-      return res.status(400).json({
-        error: `Identifiant de prix Paddle non configuré pour le plan : ${plan}`
-      });
-    }
-
-    const transaction = await paddle.transactions.create({
-      items: [
-        {
-          priceId,
-          quantity: 1
+        if (expectedSig !== parts.h1) {
+          console.error('Signature Paddle invalide');
+          return res.status(401).send('Invalid signature');
         }
-      ]
-    });
-
-    const checkoutUrl = transaction?.checkout?.url;
-
-    if (!checkoutUrl) {
-      return res.status(500).json({
-        error: "Impossible de générer l'URL de paiement Paddle."
-      });
+      }
     }
 
-    return res.json({
-      checkoutUrl
-    });
+    const event = JSON.parse(rawBody);
+    const eventType = event.event_type;
+    const data = event.data || {};
+    const customData = data.custom_data || {};
+    const userId = customData.user_id || customData.userId;
 
-  } catch (error) {
-    console.error("Erreur Paddle :", error);
+    console.log('Webhook Paddle reçu:', eventType, 'User:', userId);
 
-    return res.status(500).json({
-      error: error.message
-    });
+    if (userId) {
+      if (
+        eventType === 'subscription.created' ||
+        eventType === 'subscription.activated' ||
+        eventType === 'subscription.updated' ||
+        eventType === 'transaction.completed'
+      ) {
+        const subStatus = data.status === 'canceled' ? 'canceled' : 'active';
+        await supabaseAdmin
+          .from('subscriptions')
+          .upsert(
+            {
+              user_id: userId,
+              status: subStatus,
+              paddle_subscription_id: data.id || null,
+              paddle_customer_id: data.customer_id || null,
+              updated_at: new Date().toISOString()
+            },
+            { onConflict: 'user_id' }
+          );
+      } else if (eventType === 'subscription.canceled' || eventType === 'subscription.past_due') {
+        await supabaseAdmin
+          .from('subscriptions')
+          .update({
+            status: 'canceled',
+            updated_at: new Date().toISOString()
+          })
+          .eq('user_id', userId);
+      }
+    }
+
+    res.status(200).json({ received: true });
+  } catch (err) {
+    console.error('Erreur Webhook Paddle:', err);
+    res.status(500).json({ error: 'Webhook processing error' });
   }
 });
 
-// ==========================================
-// 8. INTEGRATION WHATSAPP
-// ==========================================
+// --- MIDDLEWARES STANDARDS ---
+app.use(express.json());
+app.use(express.static(__dirname));
 
-try {
-  const whatsappPath = path.join(PUBLIC_DIR, "whatsapp.js");
+// --- FONCTION UTILITAIRE : VÉRIFICATION ACCÈS & ESSAI 3 JOURS ---
+async function getOrCreateSubscription(user) {
+  const { data: existing, error } = await supabaseAdmin
+    .from('subscriptions')
+    .select('*')
+    .eq('user_id', user.id)
+    .maybeSingle();
 
-  if (fs.existsSync(whatsappPath)) {
-    const whatsappModule = require("./whatsapp.js");
-
-    if (typeof whatsappModule === "function") {
-      whatsappModule(app);
-    } else if (whatsappModule && whatsappModule.router) {
-      app.use("/api/whatsapp", whatsappModule.router);
-    }
+  if (error) {
+    console.error('Erreur lecture subscriptions:', error);
+    throw error;
   }
 
-} catch (err) {
-  console.warn(
-    "whatsapp.js chargé en mode passif :",
-    err.message
-  );
+  // Première visite : création automatique de l'essai gratuit de 3 jours
+  if (!existing) {
+    const trialEndsAt = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+    const { data: created, error: insertError } = await supabaseAdmin
+      .from('subscriptions')
+      .insert({
+        user_id: user.id,
+        email: user.email,
+        status: 'trialing',
+        trial_ends_at: trialEndsAt
+      })
+      .select()
+      .single();
+
+    if (insertError) throw insertError;
+    return created;
+  }
+
+  return existing;
 }
 
-// ==========================================
-// 9. DEMARRAGE DU SERVEUR
-// ==========================================
+function checkAccess(sub) {
+  if (!sub) return { hasAccess: false, reason: 'no_subscription' };
+  if (sub.status === 'active') return { hasAccess: true, status: 'active' };
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(
-    `ABONAVA AI serveur démarré avec succès sur le port ${PORT}`
-  );
+  const now = new Date();
+  const trialEnd = sub.trial_ends_at ? new Date(sub.trial_ends_at) : null;
+
+  if (sub.status === 'trialing' && trialEnd && trialEnd > now) {
+    const msLeft = trialEnd - now;
+    const daysLeft = Math.ceil(msLeft / (1000 * 60 * 60 * 24));
+    return {
+      hasAccess: true,
+      status: 'trialing',
+      daysLeft,
+      trialEndsAt: sub.trial_ends_at
+    };
+  }
+
+  return {
+    hasAccess: false,
+    status: 'expired',
+    trialEndsAt: sub.trial_ends_at
+  };
+}
+
+// --- ROUTE STATUT ABONNEMENT ---
+app.get('/api/subscription-status', async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.replace('Bearer ', '').trim();
+    if (!token) return res.status(401).json({ error: 'Non authentifié' });
+
+    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
+    if (authError || !user) return res.status(401).json({ error: 'Session invalide' });
+
+    const sub = await getOrCreateSubscription(user);
+    const access = checkAccess(sub);
+
+    res.json({
+      userId: user.id,
+      email: user.email,
+      ...access
+    });
+  } catch (err) {
+    console.error('Erreur /api/subscription-status:', err);
+    res.status(500).json({ error: 'Erreur serveur lors de la vérification du compte' });
+  }
+});
+
+// --- ROUTE GÉNÉRATION DE RÉPONSE CLIENT IA (GEMINI) ---
+app.post('/api/generate-reply', async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.replace('Bearer ', '').trim();
+    if (!token) return res.status(401).json({ error: 'Veuillez vous connecter.' });
+
+    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
+    if (authError || !user) return res.status(401).json({ error: 'Session expirée.' });
+
+    // Vérification de l'essai 3 jours ou de l'abonnement actif
+    const sub = await getOrCreateSubscription(user);
+    const access = checkAccess(sub);
+
+    if (!access.hasAccess) {
+      return res.status(402).json({
+        error: 'Votre essai gratuit de 3 jours est terminé. Passez à ABONAVA AI Pro pour continuer.',
+        code: 'TRIAL_EXPIRED'
+      });
+    }
+
+    const { customerMessage, storeName, tone, language, policyContext } = req.body;
+    if (!customerMessage || !customerMessage.trim()) {
+      return res.status(400).json({ error: 'Le message du client est vide.' });
+    }
+
+    const model = genAI.getGenerativeModel({ model: 'gemini-3.5-flash-lite' });
+
+    const prompt = `You are ABONAVA AI, an expert customer support and sales conversion assistant for e-commerce stores.
+Store Name: ${storeName || 'Our Online Store'}
+Desired Tone: ${tone || 'Professional, empathetic, and persuasive'}
+Response Language: ${language || 'English'}
+Store Policies / Context: ${policyContext || 'Standard 30-day return policy, tracked shipping within 2-5 business days.'}
+
+Customer Message:
+"""
+${customerMessage}
+"""
+
+Write a clear, ready-to-send reply to the customer that solves their issue, builds trust, and encourages repeat purchases. Do not include placeholders like [Your Name] unless necessary—keep it natural and complete.`;
+
+    const result = await model.generateContent(prompt);
+    const replyText = result.response.text();
+
+    res.json({
+      reply: replyText,
+      subscription: access
+    });
+  } catch (err) {
+    console.error('Erreur /api/generate-reply:', err);
+    res.status(500).json({ error: 'Erreur lors de la génération de la réponse IA.' });
+  }
+});
+
+// --- ROUTES PAGES HTML ---
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.get('/app', (req, res) => {
+  res.sendFile(path.join(__dirname, 'app.html'));
+});
+
+app.listen(PORT, () => {
+  console.log(`ABONAVA AI server running on port ${PORT}`);
 });
   

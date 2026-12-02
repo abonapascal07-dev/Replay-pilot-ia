@@ -98,7 +98,7 @@ try {
   );
 }
 
-const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 // ==========================================
 // 5. GENERATION DE QUIZ
@@ -336,4 +336,4 @@ app.listen(PORT, "0.0.0.0", () => {
     `ABONAVA AI serveur démarré avec succès sur le port ${PORT}`
   );
 });
-        
+  

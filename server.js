@@ -16,7 +16,7 @@ const PADDLE_WEBHOOK_SECRET = (process.env.PADDLE_WEBHOOK_SECRET || '').trim();
 const GOOGLE_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
 const GOOGLE_CLIENT_SECRET = (process.env.GOOGLE_CLIENT_SECRET || '').trim();
 const GOOGLE_REDIRECT_URI = (
-  process.env.GOOGLE_REDIRECT_URI || 'https://replay-pilot-ia-2.onrender.com/auth/google/callback'
+  process.env.GOOGLE_REDIRECT_URI || 'https://onrender.com'
 ).trim();
 
 const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
@@ -106,7 +106,6 @@ app.post('/api/paddle-webhook', express.raw({ type: 'application/json' }), async
 app.use(express.json());
 app.use(express.static(__dirname));
 
-// 1. Connexion Google OAuth
 app.get('/auth/google', (req, res) => {
   try {
     if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
@@ -117,10 +116,10 @@ app.get('/auth/google', (req, res) => {
       access_type: 'offline',
       prompt: 'consent',
       scope: [
-        'https://www.googleapis.com/auth/userinfo.email',
-        'https://www.googleapis.com/auth/userinfo.profile',
-        'https://www.googleapis.com/auth/gmail.modify',
-        'https://www.googleapis.com/auth/gmail.send'
+        'https://googleapis.com',
+        'https://googleapis.com',
+        'https://googleapis.com',
+        'https://googleapis.com'
       ]
     });
     res.redirect(authUrl);
@@ -129,7 +128,6 @@ app.get('/auth/google', (req, res) => {
   }
 });
 
-// 2. Callback : sauvegarde dans Supabase. L'auto-répondeur reste désactivé.
 app.get('/auth/google/callback', async (req, res) => {
   try {
     const code = req.query.code;
@@ -166,11 +164,37 @@ app.get('/auth/google/callback', async (req, res) => {
   }
 });
 
-// Envoi manuel d'e-mail depuis l'interface app.html
+app.post('/api/generate-reply', async (req, res) => {
+  try {
+    const { customerMessage, storeName, policyContext } = req.body;
+    if (!customerMessage) {
+      return res.status(400).json({ error: 'Message client requis.' });
+    }
+    if (!GEMINI_API_KEY) {
+      return res.status(500).json({ error: 'GEMINI_API_KEY manquante sur Render.' });
+    }
+
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    const prompt = [
+      `You are a helpful, polite customer support assistant for "${storeName || 'Our Store'}".`,
+      `Store policy & info: ${policyContext || 'Standard 30-day return policy, tracked shipping within 2-5 business days.'}`,
+      `Reply in the exact same language as the customer's message, concisely and clearly, without placeholders.`,
+      `Customer message:\n${customerMessage}`
+    ].join('\n\n');
+
+    const result = await model.generateContent(prompt);
+    const replyText = (result.response.text() || '').trim();
+    res.json({ replyText });
+  } catch (err) {
+    console.error('Erreur génération IA:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.post('/api/send-support-reply', async (req, res) => {
   try {
-    const { customerEmail, subject, replyText } = req.body;
-    const fromEmail = 'abonapascal07@gmail.com';
+    const { customerEmail, subject, replyText, senderEmail } = req.body;
+    const fromEmail = (senderEmail || 'abonapascal07@gmail.com').trim().toLowerCase();
 
     if (!customerEmail || !replyText) {
       return res.status(400).json({ error: 'Email client et texte requis.' });
@@ -184,7 +208,7 @@ app.post('/api/send-support-reply', async (req, res) => {
 
     if (error || !account || !account.refresh_token) {
       return res.status(400).json({
-        error: 'Compte Gmail non connecté. Ouvre https://replay-pilot-ia-2.onrender.com/auth/google d’abord.'
+        error: 'Compte Gmail non connecté. Ouvre /auth/google d’abord.'
       });
     }
 
@@ -219,7 +243,6 @@ app.post('/api/send-support-reply', async (req, res) => {
   }
 });
 
-// Activer/désactiver ou configurer l'auto-répondeur d'une boutique
 app.post('/api/auto-reply-settings', async (req, res) => {
   try {
     const { email, autoReplyEnabled, storeName, policyContext } = req.body;
@@ -268,34 +291,8 @@ function encodeBase64Url(str) {
     .replace(/=+$/, '');
 }
 
-// 3. Moteur automatique : ne traite que les comptes dont auto_reply_enabled = true
 async function runAutoReplyWorker() {
   if (!GEMINI_API_KEY || !SUPABASE_SERVICE_ROLE_KEY) return;
 
   try {
-    const { data: accounts, error } = await supabaseAdmin
-      .from('gmail_connections')
-      .select('*')
-      .eq('auto_reply_enabled', true);
-
-    if (error || !accounts || accounts.length === 0) return;
-
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash-lite' });
-
-    for (const account of accounts) {
-      if (!account.refresh_token) continue;
-
-      try {
-        const oauth2Client = createOAuth2Client();
-        oauth2Client.setCredentials({
-          access_token: account.access_token,
-          refresh_token: account.refresh_token,
-          expiry_date: account.expiry_date
-        });
-
-        const gmail = google.gmail({ version: 'v1', auth: oauth2Client });
-
-        const listRes = await gmail.users.messages.list({
-          userId: 'me',
-          q: 'is:unread in:inbox -category:promotions -category:social',
-        
+      

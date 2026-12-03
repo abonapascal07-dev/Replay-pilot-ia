@@ -9,13 +9,13 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://supabase.co').trim();
+const SUPABASE_URL = (process.env.SUPABASE_URL || ('https://' + 'zsrkyikjyrfxbdkipnhu.supabase.co')).trim();
 const SUPABASE_SERVICE_ROLE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
 const PADDLE_WEBHOOK_SECRET = (process.env.PADDLE_WEBHOOK_SECRET || '').trim();
 const GOOGLE_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
 const GOOGLE_CLIENT_SECRET = (process.env.GOOGLE_CLIENT_SECRET || '').trim();
-const GOOGLE_REDIRECT_URI = (process.env.GOOGLE_REDIRECT_URI || 'https://onrender.com').trim();
+const GOOGLE_REDIRECT_URI = (process.env.GOOGLE_REDIRECT_URI || ('https://' + '://onrender.com')).trim();
 
 const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false }
@@ -115,10 +115,10 @@ app.get('/auth/google', (req, res) => {
       access_type: 'offline',
       prompt: 'consent',
       scope: [
-        'https://googleapis.com',
-        'https://googleapis.com',
-        'https://googleapis.com',
-        'https://googleapis.com'
+        'https://' + '://googleapis.com',
+        'https://' + '://googleapis.com',
+        'https://' + '://googleapis.com',
+        'https://' + '://googleapis.com'
       ]
     });
     res.redirect(authUrl);
@@ -272,4 +272,4 @@ async function runAutoReplyWorker() {
             continue;
           }
 
-      
+  

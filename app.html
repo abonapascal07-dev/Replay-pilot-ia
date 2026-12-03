@@ -106,7 +106,6 @@ app.post('/api/paddle-webhook', express.raw({ type: 'application/json' }), async
 app.use(express.json());
 app.use(express.static(__dirname));
 
-// 1. Connexion Google OAuth
 app.get('/auth/google', (req, res) => {
   try {
     if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
@@ -129,7 +128,6 @@ app.get('/auth/google', (req, res) => {
   }
 });
 
-// 2. Callback Google OAuth
 app.get('/auth/google/callback', async (req, res) => {
   try {
     const code = req.query.code;
@@ -166,7 +164,6 @@ app.get('/auth/google/callback', async (req, res) => {
   }
 });
 
-// 3. Générer la réponse avec Gemini IA
 app.post('/api/generate-reply', async (req, res) => {
   try {
     const { customerMessage, storeName, policyContext } = req.body;
@@ -194,7 +191,6 @@ app.post('/api/generate-reply', async (req, res) => {
   }
 });
 
-// 4. Envoyer l'email manuellement via Gmail depuis app.html
 app.post('/api/send-support-reply', async (req, res) => {
   try {
     const { customerEmail, subject, replyText, senderEmail } = req.body;
@@ -212,7 +208,7 @@ app.post('/api/send-support-reply', async (req, res) => {
 
     if (error || !account || !account.refresh_token) {
       return res.status(400).json({
-        error: 'Compte Gmail non connecté. Cliquez sur "Connecter Gmail (OAuth)" d’abord.'
+        error: 'Compte Gmail non connecté. Cliquez sur "1. Connecter Gmail (Google OAuth)" d’abord.'
       });
     }
 
@@ -247,7 +243,6 @@ app.post('/api/send-support-reply', async (req, res) => {
   }
 });
 
-// Activer/désactiver l'auto-répondeur d'une boutique
 app.post('/api/auto-reply-settings', async (req, res) => {
   try {
     const { email, autoReplyEnabled, storeName, policyContext } = req.body;
@@ -290,4 +285,14 @@ function extractEmailBody(payload) {
 
 function encodeBase64Url(str) {
   return Buffer.from(str, 'utf8')
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
+
+async function runAutoReplyWorker() {
+  if (!GEMINI_API_KEY || !SUPABASE_SERVICE_ROLE_KEY) return;
+
+  try {
   

@@ -343,6 +343,16 @@ async function runAutoReplyWorker() {
 setInterval(runAutoReplyWorker, 30000);
 setTimeout(runAutoReplyWorker, 5000);
 
+app.get('/debug-oauth', (req, res) => {
+  res.json({
+    clientIdLength: GOOGLE_CLIENT_ID.length,
+    clientId: GOOGLE_CLIENT_ID,
+    hasSecret: Boolean(GOOGLE_CLIENT_SECRET),
+    secretLength: GOOGLE_CLIENT_SECRET.length,
+    redirectUri: GOOGLE_REDIRECT_URI
+  });
+});
+
 app.get('/app', (req, res) => {
   const appHtmlPath = path.join(__dirname, 'app.html');
   if (fs.existsSync(appHtmlPath)) {

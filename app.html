@@ -1,170 +1,293 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ABONAVA AI — E-Commerce Customer Response Workspace</title>
-  <style>
-    :root {
-      --bg: #0b0f19;
-      --card: #131a2a;
-      --border: #1f293d;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --accent: #10b981;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-    .auth-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .auth-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 420px; padding: 28px; }
-    .auth-brand { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 6px; }
-    .auth-brand span { color: var(--primary); }
-    .auth-sub { text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 22px; line-height: 1.4; }
-    header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: rgba(19, 26, 42, 0.8); }
-    .brand { font-size: 1.25rem; font-weight: 800; color: #fff; }
-    .brand span { color: var(--primary); }
-    main { max-width: 960px; width: 100%; margin: 24px auto; padding: 0 16px; flex: 1; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
-    .card h2 { font-size: 1.1rem; margin-bottom: 16px; color: #fff; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
-    input, select, textarea { width: 100%; background: #0b0f19; border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 0.95rem; outline: none; }
-    textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
-    .btn-primary { width: 100%; margin-top: 16px; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
-    .btn-send { width: 100%; margin-top: 12px; background: var(--accent); color: #06281e; border: none; padding: 12px; border-radius: 8px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
-    .btn-secondary { width: 100%; margin-top: 10px; background: #1f2937; color: #fff; border: 1px solid var(--border); padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
-  </style>
-</head>
-<body>
+const express = require('express');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const { google } = require('googleapis');
+const { createClient } = require('@supabase/supabase-js');
+const { GoogleGenerativeAI } = require('@google/generative-ai');
 
-  <div id="authView" class="auth-wrapper" style="display: flex;">
-    <div class="auth-card">
-      <div class="auth-brand">ABONAVA <span>AI</span></div>
-      <div class="auth-sub">Connect your store email and test real automated customer replies via Gmail.</div>
-      <label for="authEmail">Store / Work Email</label>
-      <input type="email" id="authEmail" value="abonapascal07@gmail.com" />
-      <button id="directTestBtn" class="btn-primary" type="button">Direct Gmail Test Mode (Bypass OTP)</button>
-      <div id="authMessage" style="margin-top: 12px; font-size: 0.85rem; text-align: center; color: #10b981;"></div>
-    </div>
-  </div>
+const app = express();
+const PORT = process.env.PORT || 3000;
 
-  <div id="appView" style="display: none; flex-direction: column; min-height: 100vh;">
-    <header>
-      <div class="brand">ABONAVA <span>AI</span></div>
-      <span id="userEmail" style="font-size: 0.85rem; color: #9ca3af;">abonapascal07@gmail.com</span>
-    </header>
+const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://supabase.co').trim();
+const SUPABASE_SERVICE_ROLE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+const PADDLE_WEBHOOK_SECRET = (process.env.PADDLE_WEBHOOK_SECRET || '').trim();
+const GOOGLE_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
+const GOOGLE_CLIENT_SECRET = (process.env.GOOGLE_CLIENT_SECRET || '').trim();
+const GOOGLE_REDIRECT_URI = (
+  process.env.GOOGLE_REDIRECT_URI || 'https://onrender.com'
+).trim();
 
-    <main>
-      <div class="grid">
-        <div class="card">
-          <h2>1. Customer Inquiry & Store Settings</h2>
-          <label for="customerEmailInput">Customer Email (Recipient) *</label>
-          <input type="email" id="customerEmailInput" placeholder="customer@example.com" />
+const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+  auth: { autoRefreshToken: false, persistSession: false }
+});
 
-          <label for="emailSubjectInput">Email Subject</label>
-          <input type="text" id="emailSubjectInput" value="Re: Your Order & Support Inquiry" />
+const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+const processedMessageIds = new Set();
 
-          <label for="storeName">Store Name</label>
-          <input type="text" id="storeName" placeholder="e.g., LuxeGlow Cosmetics" />
+function createOAuth2Client() {
+  return new google.auth.OAuth2(
+    GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET,
+    GOOGLE_REDIRECT_URI
+  );
+}
 
-          <label for="policyContext">Store Policies / Context (Optional)</label>
-          <input type="text" id="policyContext" placeholder="e.g., 30-day returns, shipping 2-5 business days" />
+app.post('/api/paddle-webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+  try {
+    const signatureHeader = req.headers['paddle-signature'];
+    const rawBody = req.body.toString('utf8');
 
-          <label for="customerMessage">Customer Message *</label>
-          <textarea id="customerMessage" placeholder="Paste the customer's email or support message here..."></textarea>
+    if (PADDLE_WEBHOOK_SECRET && signatureHeader) {
+      const parts = signatureHeader.split(';').reduce((acc, part) => {
+        const [k, v] = part.split('=');
+        if (k && v) acc[k.trim()] = v.trim();
+        return acc;
+      }, {});
 
-          <button id="generateBtn" class="btn-primary" type="button">Generate AI Reply</button>
-        </div>
+      if (parts.ts && parts.h1) {
+        const signedPayload = `${parts.ts}:${rawBody}`;
+        const expectedSig = crypto
+          .createHmac('sha256', PADDLE_WEBHOOK_SECRET)
+          .update(signedPayload)
+          .digest('hex');
 
-        <div class="card">
-          <h2>2. Ready-to-Send AI Response</h2>
-          <label for="replyOutput">Response Text</label>
-          <textarea id="replyOutput" style="min-height: 240px;" placeholder="Generated reply will appear here..."></textarea>
-          <button id="sendEmailBtn" class="btn-send" type="button">Send Real Email via Gmail Now</button>
-          <button id="copyBtn" class="btn-secondary" type="button">Copy Response</button>
-          <div id="sendStatusMsg" style="margin-top: 10px; font-size: 0.9rem; text-align: center;"></div>
-        </div>
-      </div>
-    </main>
-  </div>
-
-  <script>
-    document.getElementById('directTestBtn').addEventListener('click', function () {
-      var email = document.getElementById('authEmail').value.trim() || 'abonapascal07@gmail.com';
-      document.getElementById('userEmail').textContent = email;
-      document.getElementById('authView').style.display = 'none';
-      document.getElementById('appView').style.display = 'flex';
-    });
-
-    document.getElementById('generateBtn').addEventListener('click', function () {
-      var msg = document.getElementById('customerMessage').value.trim();
-      var store = document.getElementById('storeName').value.trim() || 'Our Store';
-      var policy = document.getElementById('policyContext').value.trim() || '30-day return policy and tracked shipping in 2-5 business days';
-      if (!msg) {
-        alert('Please enter a customer message first.');
-        return;
-      }
-      document.getElementById('replyOutput').value =
-        'Hello,\n\nThank you for contacting ' + store + '. Regarding your message ("' + msg.slice(0, 80) + '"), our team is on it right away.\n\nAs a reminder, we offer ' + policy + '. Please reply to this email if you need anything else.\n\nBest regards,\n' + store;
-    });
-
-    document.getElementById('sendEmailBtn').addEventListener('click', async function () {
-      var customerEmail = document.getElementById('customerEmailInput').value.trim();
-      var subject = document.getElementById('emailSubjectInput').value.trim();
-      var replyText = document.getElementById('replyOutput').value.trim();
-      var statusMsg = document.getElementById('sendStatusMsg');
-      var btn = document.getElementById('sendEmailBtn');
-
-      if (!customerEmail || customerEmail.indexOf('@') === -1) {
-        statusMsg.style.color = '#ef4444';
-        statusMsg.textContent = 'Please enter a valid Customer Email address.';
-        return;
-      }
-      if (!replyText) {
-        statusMsg.style.color = '#ef4444';
-        statusMsg.textContent = 'Please generate or enter a reply first.';
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Sending via Gmail...';
-      statusMsg.style.color = '#9ca3af';
-      statusMsg.textContent = 'Sending request to /api/send-support-reply...';
-
-      try {
-        var res = await fetch('/api/send-support-reply', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ customerEmail: customerEmail, subject: subject, replyText: replyText })
-        });
-        var data = await res.json();
-        if (!res.ok) {
-          statusMsg.style.color = '#ef4444';
-          statusMsg.textContent = data.error || 'Failed to send email.';
-        } else {
-          statusMsg.style.color = '#10b981';
-          statusMsg.textContent = 'Email sent successfully from abonapascal07@gmail.com!';
+        if (expectedSig !== parts.h1) {
+          return res.status(401).send('Invalid signature');
         }
-      } catch (err) {
-        statusMsg.style.color = '#ef4444';
-        statusMsg.textContent = 'Error: ' + err.message;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Send Real Email via Gmail Now';
+      }
+    }
+
+    const event = JSON.parse(rawBody);
+    const eventType = event.event_type;
+    const data = event.data || {};
+    const customData = data.custom_data || {};
+    const userId = customData.user_id || customData.userId;
+
+    if (userId) {
+      if (
+        eventType === 'subscription.created' ||
+        eventType === 'subscription.activated' ||
+        eventType === 'subscription.updated' ||
+        eventType === 'transaction.completed'
+      ) {
+        const subStatus = data.status === 'canceled' ? 'canceled' : 'active';
+        await supabaseAdmin
+          .from('subscriptions')
+          .upsert(
+            {
+              user_id: userId,
+              status: subStatus,
+              paddle_subscription_id: data.id || null,
+              paddle_customer_id: data.customer_id || null,
+              updated_at: new Date().toISOString()
+            },
+            { onConflict: 'user_id' }
+          );
+      } else if (eventType === 'subscription.canceled' || eventType === 'subscription.past_due') {
+        await supabaseAdmin
+          .from('subscriptions')
+          .update({
+            status: 'canceled',
+            updated_at: new Date().toISOString()
+          })
+          .eq('user_id', userId);
+      }
+    }
+
+    res.status(200).json({ received: true });
+  } catch (err) {
+    console.error('Erreur Webhook Paddle:', err);
+    res.status(500).json({ error: 'Webhook processing error' });
+  }
+});
+
+app.use(express.json());
+app.use(express.static(__dirname));
+
+// 1. Connexion Google OAuth
+app.get('/auth/google', (req, res) => {
+  try {
+    if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+      return res.status(500).send('GOOGLE_CLIENT_ID ou GOOGLE_CLIENT_SECRET manquant sur Render.');
+    }
+    const oauth2Client = createOAuth2Client();
+    const authUrl = oauth2Client.generateAuthUrl({
+      access_type: 'offline',
+      prompt: 'consent',
+      scope: [
+        'https://googleapis.com',
+        'https://googleapis.com',
+        'https://googleapis.com',
+        'https://googleapis.com'
+      ]
+    });
+    res.redirect(authUrl);
+  } catch (err) {
+    res.status(500).send('Erreur démarrage OAuth Google: ' + err.message);
+  }
+});
+
+// 2. Callback Google OAuth
+app.get('/auth/google/callback', async (req, res) => {
+  try {
+    const code = req.query.code;
+    if (!code) return res.status(400).send('Code OAuth manquant.');
+
+    const oauth2Client = createOAuth2Client();
+    const { tokens } = await oauth2Client.getToken(code);
+    oauth2Client.setCredentials(tokens);
+
+    const oauth2 = google.oauth2({ version: 'v2', auth: oauth2Client });
+    const { data: profile } = await oauth2.userinfo.get();
+    const userEmail = profile && profile.email ? profile.email.toLowerCase() : '';
+
+    if (userEmail) {
+      const payload = {
+        email: userEmail,
+        access_token: tokens.access_token || null,
+        expiry_date: tokens.expiry_date || null,
+        auto_reply_enabled: false,
+        updated_at: new Date().toISOString()
+      };
+      if (tokens.refresh_token) {
+        payload.refresh_token = tokens.refresh_token;
+      }
+
+      await supabaseAdmin
+        .from('gmail_connections')
+        .upsert(payload, { onConflict: 'email' });
+    }
+
+    res.redirect('/app?gmail_connected=1&email=' + encodeURIComponent(userEmail));
+  } catch (err) {
+    res.status(500).send('Erreur callback OAuth Google: ' + err.message);
+  }
+});
+
+// 3. Générer la réponse avec Gemini IA
+app.post('/api/generate-reply', async (req, res) => {
+  try {
+    const { customerMessage, storeName, policyContext } = req.body;
+    if (!customerMessage) {
+      return res.status(400).json({ error: 'Message client requis.' });
+    }
+    if (!GEMINI_API_KEY) {
+      return res.status(500).json({ error: 'GEMINI_API_KEY manquante sur Render.' });
+    }
+
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    const prompt = [
+      `You are a helpful, polite customer support assistant for "${storeName || 'Our Store'}".`,
+      `Store policy & info: ${policyContext || 'Standard 30-day return policy, tracked shipping within 2-5 business days.'}`,
+      `Reply in the exact same language as the customer's message, concisely and clearly, without placeholders.`,
+      `Customer message:\n${customerMessage}`
+    ].join('\n\n');
+
+    const result = await model.generateContent(prompt);
+    const replyText = (result.response.text() || '').trim();
+    res.json({ replyText });
+  } catch (err) {
+    console.error('Erreur génération IA:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 4. Envoyer l'email manuellement via Gmail depuis app.html
+app.post('/api/send-support-reply', async (req, res) => {
+  try {
+    const { customerEmail, subject, replyText, senderEmail } = req.body;
+    const fromEmail = (senderEmail || 'abonapascal07@gmail.com').trim().toLowerCase();
+
+    if (!customerEmail || !replyText) {
+      return res.status(400).json({ error: 'Email client et texte requis.' });
+    }
+
+    const { data: account, error } = await supabaseAdmin
+      .from('gmail_connections')
+      .select('*')
+      .eq('email', fromEmail)
+      .single();
+
+    if (error || !account || !account.refresh_token) {
+      return res.status(400).json({
+        error: 'Compte Gmail non connecté. Cliquez sur "Connecter Gmail (OAuth)" d’abord.'
+      });
+    }
+
+    const oauth2Client = createOAuth2Client();
+    oauth2Client.setCredentials({
+      access_token: account.access_token,
+      refresh_token: account.refresh_token,
+      expiry_date: account.expiry_date
+    });
+
+    const gmail = google.gmail({ version: 'v1', auth: oauth2Client });
+
+    const rawLines = [
+      `To: ${customerEmail}`,
+      `Subject: ${subject || 'Re: Your Order & Support Inquiry'}`,
+      'Content-Type: text/plain; charset="UTF-8"',
+      '',
+      replyText
+    ];
+
+    await gmail.users.messages.send({
+      userId: 'me',
+      requestBody: {
+        raw: encodeBase64Url(rawLines.join('\r\n'))
       }
     });
 
-    document.getElementById('copyBtn').addEventListener('click', function () {
-      var text = document.getElementById('replyOutput').value;
-      if (!text) return;
-      navigator.clipboard.writeText(text);
-      var btn = document.getElementById('copyBtn');
-      btn.textContent = 'Copied!';
-      setTimeout(function () { btn.textContent = 'Copy Response'; }, 1500);
-    });
-  </script>
-</body>
-</html>
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Erreur envoi manuel:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Activer/désactiver l'auto-répondeur d'une boutique
+app.post('/api/auto-reply-settings', async (req, res) => {
+  try {
+    const { email, autoReplyEnabled, storeName, policyContext } = req.body;
+    if (!email) return res.status(400).json({ error: 'E-mail requis.' });
+
+    const { error } = await supabaseAdmin
+      .from('gmail_connections')
+      .update({
+        auto_reply_enabled: autoReplyEnabled === true,
+        store_name: storeName || 'Our Online Store',
+        policy_context: policyContext || 'Standard 30-day return policy, tracked shipping within 2-5 business days.',
+        updated_at: new Date().toISOString()
+      })
+      .eq('email', email.toLowerCase());
+
+    if (error) return res.status(500).json({ error: error.message });
+    res.json({ success: true, message: 'Paramètres auto-répondeur enregistrés.' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+function extractEmailBody(payload) {
+  if (!payload) return '';
+  if (payload.body && payload.body.data) {
+    return Buffer.from(payload.body.data, 'base64').toString('utf8');
+  }
+  if (payload.parts && Array.isArray(payload.parts)) {
+    const plainPart = payload.parts.find(p => p.mimeType === 'text/plain' && p.body && p.body.data);
+    if (plainPart) {
+      return Buffer.from(plainPart.body.data, 'base64').toString('utf8');
+    }
+    for (const part of payload.parts) {
+      const nested = extractEmailBody(part);
+      if (nested) return nested;
+    }
+  }
+  return '';
+}
+
+function encodeBase64Url(str) {
+  return Buffer.from(str, 'utf8')
+  

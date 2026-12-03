@@ -106,7 +106,7 @@ app.post('/api/paddle-webhook', express.raw({ type: 'application/json' }), async
 app.use(express.json());
 app.use(express.static(__dirname));
 
-// 1. Connexion Google OAuth avec lecture + envoi automatique
+// 1. Connexion Google OAuth
 app.get('/auth/google', (req, res) => {
   try {
     if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
@@ -129,7 +129,7 @@ app.get('/auth/google', (req, res) => {
   }
 });
 
-// 2. Callback : sauvegarde définitive dans Supabase et activation immédiate de l'auto-répondeur
+// 2. Callback : sauvegarde dans Supabase. L'auto-répondeur reste désactivé.
 app.get('/auth/google/callback', async (req, res) => {
   try {
     const code = req.query.code;
@@ -148,7 +148,7 @@ app.get('/auth/google/callback', async (req, res) => {
         email: userEmail,
         access_token: tokens.access_token || null,
         expiry_date: tokens.expiry_date || null,
-        auto_reply_enabled: true,
+        auto_reply_enabled: false,
         updated_at: new Date().toISOString()
       };
       if (tokens.refresh_token) {
@@ -160,13 +160,13 @@ app.get('/auth/google/callback', async (req, res) => {
         .upsert(payload, { onConflict: 'email' });
     }
 
-    res.redirect('/app?gmail_connected=1&auto_reply=active&email=' + encodeURIComponent(userEmail));
+    res.redirect('/app?gmail_connected=1&email=' + encodeURIComponent(userEmail));
   } catch (err) {
     res.status(500).send('Erreur callback OAuth Google: ' + err.message);
   }
 });
 
-// Route pour activer/désactiver ou configurer l'auto-répondeur d'une boutique
+// Activer/désactiver ou configurer l'auto-répondeur d'une boutique
 app.post('/api/auto-reply-settings', async (req, res) => {
   try {
     const { email, autoReplyEnabled, storeName, policyContext } = req.body;
@@ -175,7 +175,7 @@ app.post('/api/auto-reply-settings', async (req, res) => {
     const { error } = await supabaseAdmin
       .from('gmail_connections')
       .update({
-        auto_reply_enabled: autoReplyEnabled !== false,
+        auto_reply_enabled: autoReplyEnabled === true,
         store_name: storeName || 'Our Online Store',
         policy_context: policyContext || 'Standard 30-day return policy, tracked shipping within 2-5 business days.',
         updated_at: new Date().toISOString()
@@ -189,7 +189,6 @@ app.post('/api/auto-reply-settings', async (req, res) => {
   }
 });
 
-// Fonction utilitaire pour extraire le texte brut d'un message Gmail
 function extractEmailBody(payload) {
   if (!payload) return '';
   if (payload.body && payload.body.data) {
@@ -216,7 +215,7 @@ function encodeBase64Url(str) {
     .replace(/=+$/, '');
 }
 
-// 3. Moteur automatique qui lit et répond tout seul aux nouveaux e-mails clients
+// 3. Moteur automatique : ne traite que les comptes dont auto_reply_enabled = true
 async function runAutoReplyWorker() {
   if (!GEMINI_API_KEY || !SUPABASE_SERVICE_ROLE_KEY) return;
 
@@ -342,16 +341,6 @@ async function runAutoReplyWorker() {
 
 setInterval(runAutoReplyWorker, 30000);
 setTimeout(runAutoReplyWorker, 5000);
-
-app.get('/debug-oauth', (req, res) => {
-  res.json({
-    clientIdLength: GOOGLE_CLIENT_ID.length,
-    clientId: GOOGLE_CLIENT_ID,
-    hasSecret: Boolean(GOOGLE_CLIENT_SECRET),
-    secretLength: GOOGLE_CLIENT_SECRET.length,
-    redirectUri: GOOGLE_REDIRECT_URI
-  });
-});
 
 app.get('/app', (req, res) => {
   const appHtmlPath = path.join(__dirname, 'app.html');

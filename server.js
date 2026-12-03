@@ -166,6 +166,59 @@ app.get('/auth/google/callback', async (req, res) => {
   }
 });
 
+// Envoi manuel d'e-mail depuis l'interface app.html
+app.post('/api/send-support-reply', async (req, res) => {
+  try {
+    const { customerEmail, subject, replyText } = req.body;
+    const fromEmail = 'abonapascal07@gmail.com';
+
+    if (!customerEmail || !replyText) {
+      return res.status(400).json({ error: 'Email client et texte requis.' });
+    }
+
+    const { data: account, error } = await supabaseAdmin
+      .from('gmail_connections')
+      .select('*')
+      .eq('email', fromEmail)
+      .single();
+
+    if (error || !account || !account.refresh_token) {
+      return res.status(400).json({
+        error: 'Compte Gmail non connecté. Ouvre https://replay-pilot-ia-2.onrender.com/auth/google d’abord.'
+      });
+    }
+
+    const oauth2Client = createOAuth2Client();
+    oauth2Client.setCredentials({
+      access_token: account.access_token,
+      refresh_token: account.refresh_token,
+      expiry_date: account.expiry_date
+    });
+
+    const gmail = google.gmail({ version: 'v1', auth: oauth2Client });
+
+    const rawLines = [
+      `To: ${customerEmail}`,
+      `Subject: ${subject || 'Re: Your Order & Support Inquiry'}`,
+      'Content-Type: text/plain; charset="UTF-8"',
+      '',
+      replyText
+    ];
+
+    await gmail.users.messages.send({
+      userId: 'me',
+      requestBody: {
+        raw: encodeBase64Url(rawLines.join('\r\n'))
+      }
+    });
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Erreur envoi manuel:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Activer/désactiver ou configurer l'auto-répondeur d'une boutique
 app.post('/api/auto-reply-settings', async (req, res) => {
   try {
@@ -245,115 +298,4 @@ async function runAutoReplyWorker() {
         const listRes = await gmail.users.messages.list({
           userId: 'me',
           q: 'is:unread in:inbox -category:promotions -category:social',
-          maxResults: 5
-        });
-
-        const messages = listRes.data.messages || [];
-        for (const msg of messages) {
-          if (processedMessageIds.has(msg.id)) continue;
-          processedMessageIds.add(msg.id);
-
-          const fullMsg = await gmail.users.messages.get({
-            userId: 'me',
-            id: msg.id,
-            format: 'full'
-          });
-
-          const headers = (fullMsg.data.payload && fullMsg.data.payload.headers) || [];
-          const fromHeader = (headers.find(h => h.name.toLowerCase() === 'from') || {}).value || '';
-          const subjectHeader = (headers.find(h => h.name.toLowerCase() === 'subject') || {}).value || 'Your Inquiry';
-          const messageIdHeader = (headers.find(h => h.name.toLowerCase() === 'message-id') || {}).value || '';
-          const autoSubmitted = (headers.find(h => h.name.toLowerCase() === 'auto-submitted') || {}).value || '';
-
-          const emailMatch = fromHeader.match(/<(.+?)>/);
-          const senderEmail = (emailMatch ? emailMatch[1] : fromHeader).trim();
-
-          if (
-            !senderEmail ||
-            senderEmail.toLowerCase() === account.email.toLowerCase() ||
-            /no-?reply|mailer-daemon|postmaster|notifications?@/i.test(senderEmail) ||
-            (autoSubmitted && autoSubmitted.toLowerCase() !== 'no')
-          ) {
-            await gmail.users.messages.modify({
-              userId: 'me',
-              id: msg.id,
-              requestBody: { removeLabelIds: ['UNREAD'] }
-            });
-            continue;
-          }
-
-          const bodyText = extractEmailBody(fullMsg.data.payload) || fullMsg.data.snippet || '';
-          const storeName = account.store_name || 'ABONA IA Store';
-          const policyContext =
-            account.policy_context ||
-            'Standard 30-day return policy, tracked shipping within 2-5 business days.';
-
-          const prompt = [
-            `You are a helpful, polite customer support assistant for "${storeName}".`,
-            `Store policy & info: ${policyContext}`,
-            `Reply in the same language as the customer's email, concisely and clearly, without placeholders.`,
-            `Customer (${senderEmail}) subject: ${subjectHeader}`,
-            `Customer message:\n${bodyText.slice(0, 2000)}`
-          ].join('\n\n');
-
-          const aiResult = await model.generateContent(prompt);
-          const replyText = (aiResult.response.text() || '').trim();
-
-          if (replyText) {
-            const replySubject = /^re:/i.test(subjectHeader)
-              ? subjectHeader
-              : `Re: ${subjectHeader}`;
-
-            const rawLines = [
-              `To: ${senderEmail}`,
-              `Subject: ${replySubject}`,
-              ...(messageIdHeader ? [`In-Reply-To: ${messageIdHeader}`, `References: ${messageIdHeader}`] : []),
-              'Content-Type: text/plain; charset="UTF-8"',
-              '',
-              replyText
-            ];
-
-            await gmail.users.messages.send({
-              userId: 'me',
-              requestBody: {
-                raw: encodeBase64Url(rawLines.join('\r\n')),
-                threadId: fullMsg.data.threadId
-              }
-            });
-
-            await gmail.users.messages.modify({
-              userId: 'me',
-              id: msg.id,
-              requestBody: { removeLabelIds: ['UNREAD'] }
-            });
-
-            console.log(`[ABONAVA AUTO-REPLY] Sent reply for ${account.email} to ${senderEmail}`);
-          }
-        }
-      } catch (accountErr) {
-        console.error(`[ABONAVA AUTO-REPLY] Error for ${account.email}:`, accountErr.message);
-      }
-    }
-  } catch (err) {
-    console.error('[ABONAVA AUTO-REPLY] Worker error:', err.message);
-  }
-}
-
-setInterval(runAutoReplyWorker, 30000);
-setTimeout(runAutoReplyWorker, 5000);
-
-app.get('/app', (req, res) => {
-  const appHtmlPath = path.join(__dirname, 'app.html');
-  if (fs.existsSync(appHtmlPath)) {
-    return res.sendFile(appHtmlPath);
-  }
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-app.listen(PORT, () => {
-  console.log(`ABONA IA server running on port ${PORT}`);
-});
+        

@@ -1,380 +1,205 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="ABONAVA AI helps businesses manage customer conversations with intelligent AI assistance.">
-<title>ABONAVA AI — Your Business. Powered by Intelligence.</title>
-<style>
-:root {
-  --bg:#080b18;
-  --panel:#11172b;
-  --panel2:#171f38;
-  --text:#f5f7ff;
-  --muted:#a5aec7;
-  --purple:#8b5cf6;
-  --blue:#4f8cff;
-  --line:rgba(255,255,255,.09);
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;
-  font-family:Inter,Arial,sans-serif;
-  color:var(--text);
-  background:var(--bg);
-  line-height:1.6;
-}
-a{text-decoration:none;color:inherit}
-button{font:inherit}
-.container{width:min(1160px,90%);margin:auto}
-header{
-  position:sticky;top:0;z-index:10;
-  background:rgba(8,11,24,.88);
-  backdrop-filter:blur(18px);
-  border-bottom:1px solid var(--line);
-}
-.nav{
-  min-height:76px;
-  display:flex;align-items:center;
-  justify-content:space-between;gap:20px;
-}
-.logo{font-size:23px;font-weight:900;letter-spacing:-1px}
-.logo b{color:#9b7bff}
-.navlinks{display:flex;align-items:center;gap:28px;color:var(--muted);font-size:14px}
-.navlinks a:hover{color:white}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;
-  padding:13px 22px;border-radius:10px;
-  color:white;font-weight:750;
-  background:linear-gradient(110deg,var(--purple),var(--blue));
-  box-shadow:0 8px 30px rgba(111,80,255,.22);
-  transition:.2s;
-}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
-.btn.secondary{
-  background:rgba(255,255,255,.06);
-  border:1px solid var(--line);
-  box-shadow:none;
-}
-.hero{padding:90px 0 75px;overflow:hidden}
-.hero-grid{
-  display:grid;grid-template-columns:1.05fr .95fr;
-  align-items:center;gap:55px;
-}
-.eyebrow{
-  display:inline-flex;gap:9px;align-items:center;
-  border:1px solid rgba(139,92,246,.35);
-  background:rgba(139,92,246,.10);
-  color:#c7b7ff;padding:7px 13px;
-  border-radius:30px;font-size:12px;font-weight:750;
-  letter-spacing:.7px;
-}
-.dot{width:7px;height:7px;background:#9b7bff;border-radius:50%}
-h1{
-  font-size:clamp(43px,6vw,72px);
-  line-height:1.04;letter-spacing:-3px;
-  margin:23px 0;
-}
-.gradient{
-  background:linear-gradient(100deg,#a78bfa,#65a7ff);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
-.hero p{color:var(--muted);font-size:18px;max-width:570px}
-.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}
-.note{font-size:12px!important;color:#77819d!important;margin-top:18px}
-.dashboard{
-  position:relative;
-  background:linear-gradient(145deg,#18213c,#0e1428);
-  border:1px solid rgba(255,255,255,.13);
-  border-radius:20px;padding:20px;
-  box-shadow:0 30px 100px rgba(65,55,180,.20);
-}
-.dashboard:before{
-  content:"";position:absolute;inset:-40px;
-  background:radial-gradient(circle,rgba(109,83,255,.20),transparent 65%);
-  z-index:-1;
-}
-.dash-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-.dash-title{font-weight:800}
-.status{font-size:11px;color:#78e5b1;background:#14372f;padding:6px 10px;border-radius:20px}
-.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.stat{
-  padding:15px;border:1px solid var(--line);
-  border-radius:12px;background:rgba(255,255,255,.035)
-}
-.stat small{color:var(--muted)}
-.stat strong{display:block;font-size:25px;margin-top:5px}
-.chat-preview{
-  margin-top:14px;padding:15px;
-  background:rgba(255,255,255,.035);
-  border:1px solid var(--line);border-radius:13px
-}
-.chat-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.avatar{
-  width:35px;height:35px;border-radius:11px;
-  display:grid;place-items:center;
-  background:linear-gradient(135deg,#8b5cf6,#4f8cff);font-weight:900
-}
-.chat-head small{display:block;color:var(--muted)}
-.message{
-  max-width:90%;padding:11px 13px;border-radius:12px;
-  font-size:12px;margin:9px 0;
-}
-.customer{background:#222c46;color:#e8edff}
-.ai{background:#30265a;color:#eee7ff;margin-left:auto}
-.section{padding:85px 0}
-.section-head{text-align:center;max-width:690px;margin:0 auto 45px}
-.section-head h2{font-size:clamp(30px,4vw,44px);line-height:1.15;letter-spacing:-1.5px;margin:12px 0}
-.section-head p{color:var(--muted)}
-.features{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:18px
-}
-.feature{
-  background:linear-gradient(145deg,#131b31,#0e1426);
-  border:1px solid var(--line);border-radius:16px;padding:25px;
-  transition:.2s;
-}
-.feature:hover{transform:translateY(-4px);border-color:rgba(139,92,246,.5)}
-.feature-icon{
-  width:45px;height:45px;border-radius:12px;
-  display:grid;place-items:center;
-  background:rgba(139,92,246,.16);font-size:21px;margin-bottom:17px
-}
-.feature h3{margin:0 0 9px;font-size:18px}
-.feature p{color:var(--muted);font-size:14px;margin:0}
-.workflow{
-  display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center
-}
-.steps{display:grid;gap:22px}
-.step{display:flex;gap:15px}
-.step-number{
-  flex:0 0 37px;height:37px;border-radius:11px;
-  display:grid;place-items:center;
-  background:rgba(139,92,246,.17);color:#c7b7ff;font-weight:900
-}
-.step p{color:var(--muted);font-size:14px;margin:4px 0}
-.workflow-card{
-  padding:25px;border-radius:18px;
-  background:linear-gradient(145deg,#17213c,#10162a);
-  border:1px solid var(--line)
-}
-.workflow-card h3{margin-top:0}
-.integration-list{display:grid;gap:12px;margin-top:20px}
-.integration{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:14px;border-radius:12px;
-  border:1px solid var(--line);background:rgba(255,255,255,.035)
-}
-.integration-left{display:flex;align-items:center;gap:12px;font-weight:700}
-.integration-icon{
-  width:37px;height:37px;display:grid;place-items:center;
-  border-radius:10px;background:#202944;font-size:18px
-}
-.tag{font-size:10px;color:#d7c8ff;background:#382c62;padding:5px 8px;border-radius:20px}
-.pricing-band{
-  text-align:center;padding:50px 25px;border-radius:20px;
-  border:1px solid rgba(139,92,246,.3);
-  background:radial-gradient(ellipse at top,rgba(110,75,230,.18),transparent 65%),#11172b
-}
-.pricing-band h2{font-size:36px;margin:0 0 12px}
-.pricing-band p{color:var(--muted);max-width:600px;margin:0 auto 24px}
-footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:13px}
-.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.footer-links{display:flex;gap:20px;flex-wrap:wrap}
-.footer-links a:hover{color:white}
-@media(max-width:850px){
-  .hero-grid,.workflow{grid-template-columns:1fr}
-  .hero{padding-top:65px}
-  .features{grid-template-columns:repeat(2,1fr)}
-  .navlinks{gap:13px}
-}
-@media(max-width:560px){
-  .nav{min-height:66px}
-  .navlinks{display:none}
-  .hero{padding:55px 0}
-  h1{letter-spacing:-2px}
-  .features{grid-template-columns:1fr}
-  .section{padding:65px 0}
-  .dashboard{padding:14px}
-  .footer-inner{flex-direction:column}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABONA IA — Automated E-Commerce Email Support</title>
+  <style>
+    :root {
+      --bg: #070514;
+      --card: #120e29;
+      --card-2: #191438;
+      --border: rgba(139, 92, 246, 0.28);
+      --purple: #7c3aed;
+      --purple-2: #6d28d9;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --text: #f8fafc;
+      --muted: #a5b4fc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at 20% 10%, #1e1047 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.5px; color: #fff; }
+    .brand span { color: #a78bfa; }
+    .nav-links { display: flex; gap: 16px; align-items: center; font-size: 0.9rem; color: #cbd5e1; }
+    .nav-links a { color: inherit; text-decoration: none; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 18px; border-radius: 10px; font-weight: 700; text-decoration: none;
+      border: none; cursor: pointer; font-size: 0.95rem;
+    }
+    .btn-primary { background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff; }
+    .btn-outline { background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.16); }
+    .btn-green { background: #16a34a; color: #fff; }
+    .hero {
+      display: grid; grid-template-columns: 1fr; gap: 24px;
+      padding: 36px 0 28px;
+    }
+    @media (min-width: 820px) { .hero { grid-template-columns: 1.05fr 0.95fr; align-items: center; } }
+    .badge {
+      display: inline-block; padding: 6px 12px; border-radius: 999px;
+      background: rgba(124, 58, 237, 0.22); border: 1px solid var(--border);
+      color: #c4b5fd; font-size: 0.8rem; font-weight: 600; margin-bottom: 14px;
+    }
+    h1 { font-size: 2.2rem; line-height: 1.15; margin-bottom: 14px; }
+    .hero p { color: #cbd5e1; margin-bottom: 16px; }
+    .checks { list-style: none; margin-bottom: 20px; }
+    .checks li { margin-bottom: 6px; color: #e2e8f0; font-size: 0.95rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .preview-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .msg-bubble {
+      background: var(--card-2); border-radius: 12px; padding: 12px; margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+    .msg-ai { border-left: 3px solid #a78bfa; background: rgba(124, 58, 237, 0.14); }
+    .section-title { text-align: center; margin: 34px 0 18px; }
+    .section-title h2 { font-size: 1.6rem; }
+    .section-title p { color: #94a3b8; font-size: 0.95rem; }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;
+    }
+    .feat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .feat-card h3 { font-size: 0.98rem; margin-bottom: 4px; color: #fff; }
+    .feat-card p { font-size: 0.84rem; color: #94a3b8; }
+    .connect-band {
+      margin-top: 28px;
+      background: linear-gradient(135deg, #2e1065 0%, #172554 100%);
+      border: 1px solid var(--border); border-radius: 18px; padding: 22px;
+      display: grid; grid-template-columns: 1fr; gap: 20px;
+    }
+    @media (min-width: 820px) { .connect-band { grid-template-columns: 0.95fr 1.05fr; align-items: center; } }
+    .connect-actions { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+    .dash-mock {
+      background: #ffffff; color: #0f172a; border-radius: 14px; padding: 16px;
+    }
+    .dash-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 700; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat { background: #f1f5f9; border-radius: 10px; padding: 10px; text-align: center; }
+    .stat strong { display: block; font-size: 1.1rem; color: #4f46e5; }
+    .stat span { font-size: 0.75rem; color: #475569; }
+    .live-pill {
+      background: #dcfce7; color: #166534; padding: 8px 12px; border-radius: 10px;
+      font-size: 0.82rem; font-weight: 600;
+    }
+    .pricing-note {
+      margin-top: 24px; text-align: center; background: var(--card);
+      border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+  </style>
 </head>
 <body>
-
-<header>
-  <div class="container nav">
-    <a class="logo" href="/">ABONAVA <b>AI</b></a>
-    <nav class="navlinks">
-      <a href="#features">Features</a>
-      <a href="#workflow">How it works</a>
-      <a href="/pricing.html">Pricing</a>
+  <div class="container">
+    <nav>
+      <div class="brand">ABONA <span>IA</span></div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#connect">Connect</a>
+        <a href="/auth/google" class="btn btn-primary" style="padding: 8px 14px; font-size: 0.85rem;">Connect with Email</a>
+      </div>
     </nav>
-    <a class="btn" href="/app.html">GET STARTED</a>
-  </div>
-</header>
 
-<main>
-<section class="hero">
-  <div class="container hero-grid">
-    <div>
-      <span class="eyebrow"><span class="dot"></span> INTELLIGENCE FOR MODERN BUSINESS</span>
-      <h1>Your Business.<br><span class="gradient">Powered by Intelligence.</span></h1>
-      <p>
-        Meet your AI business assistant. Organize customer conversations,
-        create smarter responses and deliver better customer experiences
-        from one simple workspace.
-      </p>
-      <div class="actions">
-        <a class="btn" href="/app.html">Start your journey →</a>
-        <a class="btn secondary" href="#features">Explore features</a>
+    <section class="hero">
+      <div>
+        <div class="badge">AI-Powered E-Commerce Support • 299 €/month</div>
+        <h1>ABONA IA<br />Your Store. Powered by AI.</h1>
+        <p>Connect your email and let ABONA IA read and reply to customer inquiries automatically—no copy-pasting and no manual sending needed.</p>
+        <ul class="checks">
+          <li>✓ Instant automatic replies to customer emails</li>
+          <li>✓ Smart context &amp; order policy responses</li>
+          <li>✓ Runs 24/7 in the background once connected</li>
+        </ul>
+        <div class="cta-row">
+          <a href="/auth/google" class="btn btn-primary">Connect with Email →</a>
+          <a href="/app" class="btn btn-outline">Open Dashboard</a>
+        </div>
       </div>
-      <p class="note">Built for online stores, growing brands and modern businesses.</p>
+
+      <div class="preview-box">
+        <div class="msg-bubble">
+          <strong>Customer Email</strong><br />
+          Hi, can you tell me where my order #1042 is?
+        </div>
+        <div class="msg-bubble msg-ai">
+          <strong>ABONA IA (Auto-Reply)</strong><br />
+          Hello! Your order #1042 is currently on the way with tracked shipping (2–5 business days). Let us know if you need anything else!
+        </div>
+        <div style="font-size: 0.8rem; color: #a5b4fc;">Automatic background worker active every 30s</div>
+      </div>
+    </section>
+
+    <div id="features" class="section-title">
+      <h2>Powerful Features</h2>
+      <p>Everything your e-commerce store needs to automate customer support effortlessly</p>
     </div>
 
-    <div class="dashboard">
-      <div class="dash-top">
-        <div class="dash-title">ABONAVA AI Workspace</div>
-        <span class="status">● AI Assistant</span>
+    <div class="features-grid">
+      <div class="feat-card">
+        <h3>⚡ Auto-Reply</h3>
+        <p>Instantly answer customer emails with AI.</p>
       </div>
-      <div class="stat-grid">
-        <div class="stat"><small>Customer conversations</small><strong>128</strong></div>
-        <div class="stat"><small>AI assistance</small><strong>24/7</strong></div>
+      <div class="feat-card">
+        <h3>✉️ Gmail Automation</h3>
+        <p>Connect your email once and let AI handle threads.</p>
       </div>
-      <div class="chat-preview">
-        <div class="chat-head">
-          <div class="avatar">A</div>
-          <div><b>AI Assistant</b><small>Example conversation preview</small></div>
-        </div>
-        <div class="message customer">Hi! Do you deliver to New York?</div>
-        <div class="message ai">Absolutely! We deliver to New York. Would you like help with an order?</div>
-        <div class="message customer">Yes, please. Thank you!</div>
-        <div class="message ai">You're welcome! I'm here to help.</div>
+      <div class="feat-card">
+        <h3>🧠 Smart AI</h3>
+        <p>Replies match your store policies and customer language.</p>
       </div>
-      <p class="note">Illustrative product preview — not live customer data.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="features">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">THE ABONAVA EXPERIENCE</span>
-      <h2>Everything starts with a <span class="gradient">smarter conversation.</span></h2>
-      <p>Tools designed to help businesses save time, stay organized and serve customers better.</p>
-    </div>
-    <div class="features">
-      <article class="feature">
-        <div class="feature-icon">✦</div>
-        <h3>AI Reply Assistant</h3>
-        <p>Generate helpful, natural-sounding responses to customer questions with AI assistance.</p>
-      </article>
-      <article class="feature">
-        <div class="feature-icon">💬</div>
-        <h3>Conversation Workspace</h3>
-        <p>Work with customer conversations in one organized place.</p>
-      </article>
-      <article class="feature">
-        <div class="feature-icon">🧠</div>
-        <h3>Business Context</h3>
-        <p>Give your assistant useful information about your business and products.</p>
-      </article>
-      <article class="feature">
-        <div class="feature-icon">📨</div>
-        <h3>Email Assistance</h3>
-        <p>Prepare clearer customer email responses with AI-powered assistance.</p>
-      </article>
-      <article class="feature">
-        <div class="feature-icon">🌍</div>
-        <h3>Global Ambition</h3>
-        <p>A workspace designed for businesses serving customers across markets.</p>
-      </article>
-      <article class="feature">
-        <div class="feature-icon">🔒</div>
-        <h3>Account Security</h3>
-        <p>Access your workspace through your account and keep your business workflow organized.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="workflow">
-  <div class="container workflow">
-    <div>
-      <span class="eyebrow">SIMPLE BY DESIGN</span>
-      <h2 style="font-size:clamp(32px,4vw,45px);line-height:1.15">
-        Less time answering.<br><span class="gradient">More time growing.</span>
-      </h2>
-      <p style="color:var(--muted)">A simple workflow to help you manage customer communication more efficiently.</p>
-      <div class="steps">
-        <div class="step">
-          <div class="step-number">01</div>
-          <div><b>Create your workspace</b><p>Set up your account and add your business information.</p></div>
-        </div>
-        <div class="step">
-          <div class="step-number">02</div>
-          <div><b>Give your AI business context</b><p>Provide the information your assistant needs to help you.</p></div>
-        </div>
-        <div class="step">
-          <div class="step-number">03</div>
-          <div><b>Generate smarter responses</b><p>Use AI assistance to prepare customer replies.</p></div>
-        </div>
+      <div class="feat-card">
+        <h3>📈 Grow Sales</h3>
+        <p>Faster support builds trust and repeat orders.</p>
+      </div>
+      <div class="feat-card">
+        <h3>🛡️ Secure &amp; Reliable</h3>
+        <p>OAuth tokens stored persistently in Supabase.</p>
       </div>
     </div>
 
-    <div class="workflow-card">
-      <h3>Your connected workspace</h3>
-      <p style="color:var(--muted);font-size:13px">Integration availability depends on setup and release status.</p>
-      <div class="integration-list">
-        <div class="integration">
-          <div class="integration-left"><span class="integration-icon">✉️</span> Email tools</div>
-          <span class="tag">In development</span>
+    <section id="connect" class="connect-band">
+      <div>
+        <div class="badge">Ready to get started?</div>
+        <h2 style="font-size: 1.65rem; margin-bottom: 8px;">Let’s Get Started</h2>
+        <p style="font-size: 0.92rem; color: #e2e8f0;">Choose how you want to connect your store with <strong>ABONA IA</strong>:</p>
+        <div class="connect-actions">
+          <a href="/auth/google" class="btn btn-green">✉️ Connect with Email (Google OAuth)</a>
+          <a href="/app" class="btn btn-outline">💬 Open Support Workspace</a>
         </div>
-        <div class="integration">
-          <div class="integration-left"><span class="integration-icon">◉</span> WhatsApp</div>
-          <span class="tag">Coming soon</span>
-        </div>
-        <div class="integration">
-          <div class="integration-left"><span class="integration-icon">✦</span> AI Assistant</div>
-          <span class="tag">Available</span>
-        </div>
+        <p style="font-size: 0.8rem; color: #cbd5e1;">🔒 Automatic inbox sync • 299 €/month plan</p>
       </div>
+
+      <div class="dash-mock">
+        <div class="dash-top">
+          <span>ABONA IA</span>
+          <span style="font-size: 0.8rem; color: #4f46e5;">Auto-Reply ON</span>
+        </div>
+        <div style="font-size: 0.9rem; font-weight: 700; margin-bottom: 10px;">Welcome to ABONA IA 👋</div>
+        <div class="stats-row">
+          <div class="stat"><strong>24/7</strong><span>Auto Replies</span></div>
+          <div class="stat"><strong>30s</strong><span>Scan Cycle</span></div>
+          <div class="stat"><strong>0</strong><span>Manual Copies</span></div>
+        </div>
+        <div class="live-pill">⚡ All is working for you — automatic email replies active</div>
+      </div>
+    </section>
+
+    <div class="pricing-note">
+      <strong>ABONA IA Pro Plan — 299 €/month</strong> • Once connected via Email, incoming unread customer messages are answered automatically in the thread.
     </div>
   </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <div class="pricing-band">
-      <span class="eyebrow">READY TO GET STARTED?</span>
-      <h2>Make every conversation count.</h2>
-      <p>Discover the ABONAVA AI workspace and explore how AI assistance can support your business.</p>
-      <div class="actions" style="justify-content:center">
-        <a class="btn" href="/app.html">Get started with ABONAVA AI →</a>
-        <a class="btn secondary" href="/pricing.html">View pricing</a>
-      </div>
-    </div>
-  </div>
-</section>
-</main>
-
-<footer>
-  <div class="container footer-inner">
-    <div>
-      <a class="logo" href="/">ABONAVA <b>AI</b></a>
-      <div style="margin-top:8px">Your Business. Powered by Intelligence.</div>
-      <div style="margin-top:5px">© 2026 ABONAVA AI. All rights reserved.</div>
-    </div>
-    <div class="footer-links">
-      <a href="/pricing.html">Pricing</a>
-      <a href="/terms.html">Terms</a>
-      <a href="/privacy.html">Privacy</a>
-      <a href="/refund.html">Refund policy</a>
-    </div>
-  </div>
-</footer>
-
 </body>
 </html>
